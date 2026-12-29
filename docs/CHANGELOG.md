@@ -1,13 +1,13 @@
 # Changelog
 
-## 0.5 (2026-12-29, not yet built for Windows or Android)
+## 0.5 (2026-12-29)
 - tools/rebrand.py turns clean Luanti 5.18.1 into AFCRAFT: program name, window title, menus,
   translations, icons, Android package, library and data folder (old worlds are moved, not copied).
   Copyright notices, licence files and one Licences page are kept.
 - ci/build.yml builds Windows and Android on GitHub.
 - New players are lifted out of trees at first spawn (not yet tested).
 - Verified on Linux: the rebranded client compiles, opens, creates and plays a world.
-  Android Java changes and the Windows cross-build have never been compiled.
+  GitHub builds Windows and Android successfully (run 52562016682); neither has been run yet.
 
 ## 0.4 (2026-12-29)
 - Builder Wand (Creative): two corners, then fill, clear, copy, paste, undo (5 steps).
