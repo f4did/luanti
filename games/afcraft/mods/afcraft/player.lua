@@ -103,6 +103,7 @@ local function refresh(player)
 		search_bar(fs, st, 1.3, pages)
 		for _, s in ipairs(grid_fs) do fs[#fs + 1] = s end
 		fs[#fs + 1] = "list[current_player;main;0.5,9;8,2;]"
+		if creative then fs[#fs + 1] = "button[2.9,11.3;5,0.6;buildings;Ready-made buildings]" end
 	end
 	player:set_inventory_formspec(table.concat(fs))
 end
@@ -156,6 +157,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	local creative = core.is_creative_enabled(name)
 	local redraw = false
 	if fields.q then st.query = fields.q:lower():sub(1, 40) end
+	if fields.buildings and creative then afcraft.presets.show(name) return true end
 	if fields.find or fields.key_enter_field == "q" then st.page, redraw = 1, true end
 	if fields.prev then st.page, redraw = st.page - 1, true end
 	if fields.next then st.page, redraw = st.page + 1, true end

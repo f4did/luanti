@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7 (2026-12-30)
+- Ready-made buildings (Creative): 20 designs from a house and a palace to police, fire station,
+  hospital, mall, stadium and a small town. Open with the button in the inventory, the Building
+  Planner item or /buildings. They turn to face the player and can be undone.
+- Save a Builder Wand selection as your own design (kept in that world; chest contents are not saved).
+- Tested on Linux only: all 20 build block for block, a saved design matches its original, undo works.
+  The list and buttons are untested with touch; large builds are untimed on real hardware.
+- Android version code 5180202 (cloud), 5180104 (local package).
+
 ## 0.6 (2026-12-30)
 - Villagers (farmer, mason, trader) live in newly generated villages and trade goods.
   A trade happens only if you can pay and have room for what you get.

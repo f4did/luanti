@@ -1,6 +1,6 @@
 local path = core.get_modpath("afcraft")
 for _, f in ipairs({"sounds", "blocks", "tools", "materials", "shapes", "functional",
-		"furnace", "farming", "craft", "mapgen", "structures", "builder",
+		"furnace", "farming", "craft", "mapgen", "structures", "builder", "presets",
 		"hunger", "mobs", "villagers", "player"}) do
 	dofile(path .. "/" .. f .. ".lua")
 end

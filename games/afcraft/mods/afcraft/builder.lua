@@ -159,4 +159,4 @@ core.register_on_leaveplayer(function(player)
 	sel[name], clip[name], undo[name] = nil, nil, nil
 end)
 
-afcraft.builder = {sel = sel, run = run} -- used by tests
+afcraft.builder = {sel = sel, run = run, apply = apply, selection = selection}
