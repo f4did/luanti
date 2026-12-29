@@ -284,3 +284,9 @@ logo.save(MA+'logo.png')
 
 # builder wand
 im,d=blank(); d.line((3,13,10,6),fill=(120,80,48,255),width=2); d.rectangle((9,2,13,6),fill=(90,232,226,255),outline=(30,90,100,255)); d.point([(6,3),(14,9),(12,1)],fill=(255,240,160,255)); save('wand',im)
+
+# villagers
+def villager(job,robe,hat):
+    atlas('villager_'+job,robe,(214,164,128),(96,72,56),(40,30,30),lambda d:(d.rectangle((16,0,31,3),fill=hat+(255,)),d.rectangle((22,9,25,11),fill=(176,122,96,255)),d.line((21,13,26,13),fill=(120,70,60,255))))
+    model('villager_'+job,[(-.28,.55,-.18,.28,1.2,.18,'body',None),(-.23,1.2,-.22,.23,1.68,.22,'head','face'),(-.2,0,-.1,-.03,.56,.1,'legs',None),(.03,0,-.1,.2,.56,.1,'legs',None),(-.4,.62,-.09,-.28,1.16,.09,'body',None),(.28,.62,-.09,.4,1.16,.09,'body',None)])
+villager('farmer',(92,134,68),(214,180,90)); villager('mason',(128,128,136),(150,84,60)); villager('trader',(112,72,150),(226,176,60))

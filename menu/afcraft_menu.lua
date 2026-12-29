@@ -1,6 +1,6 @@
 -- AFCRAFT start screen and menus
 -- SPDX-License-Identifier: LGPL-2.1-or-later
-local GAME, VERSION = "afcraft", "0.5"
+local GAME, VERSION = "afcraft", "0.6"
 local ART = core.get_mainmenu_path() .. DIR_DELIM .. "afcraft" .. DIR_DELIM
 local E = core.formspec_escape
 local transfer = dofile(core.get_mainmenu_path() .. DIR_DELIM .. "afcraft_transfer.lua")

@@ -15,7 +15,9 @@ local function register(name, d)
 			visual_size = {x = 10, y = 10}, collisionbox = d.box, selectionbox = d.box, physical = true,
 			collide_with_objects = true, stepheight = 1.1, hp_max = d.hp, static_save = false,
 			makes_footstep_sound = true, backface_culling = false},
-		on_activate = function(self)
+		on_rightclick = d.rightclick,
+		on_activate = function(self, staticdata)
+			self.home = d.tether and core.string_to_pos(staticdata or "") or nil
 			self.object:set_armor_groups({fleshy = 100})
 			self.object:set_acceleration({x = 0, y = -9.8, z = 0})
 			self.t, self.turn, self.cool, self.scared = 0, 0, 0, 0
@@ -49,6 +51,11 @@ local function register(name, d)
 			if d.hostile and (core.get_node_light(pos) or 0) > 13 and math.random() < 0.1 then obj:remove() return end
 			local v = obj:get_velocity()
 			if self.idle and not target and self.scared <= 0 then speed = 0 end
+			-- villagers stay near home
+			if self.home and self.scared <= 0 and vector.distance(pos, self.home) > d.tether then
+				self.yaw = core.dir_to_yaw(vector.subtract(self.home, pos))
+				speed = d.speed
+			end
 			local dir = core.yaw_to_dir(self.yaw or 0)
 			obj:set_yaw(self.yaw or 0)
 			local vy = v.y
@@ -61,6 +68,7 @@ local function register(name, d)
 			local p = puncher and puncher:get_pos()
 			if p then self.yaw = core.dir_to_yaw(vector.subtract(self.object:get_pos(), p)) end
 			core.sound_play("af_" .. d.voice, {object = self.object, gain = 0.7}, true)
+			if d.npc then return true end -- villagers cannot be hurt
 		end,
 		on_death = function(self)
 			for _, item in ipairs(d.drops) do
@@ -69,6 +77,8 @@ local function register(name, d)
 		end,
 	})
 end
+
+afcraft.register_mob = register
 
 register("woolly", {hp = 8, speed = 0.9, voice = "woolly", box = {-0.4, 0, -0.4, 0.4, 0.95, 0.4},
 	drops = {{"afcraft:fabric_white", 1}, {"afcraft:raw_meat 2", 1}}})
@@ -82,7 +92,7 @@ local function count(pos)
 	for _, o in ipairs(core.get_objects_inside_radius(pos, 48)) do
 		local e = o:get_luaentity()
 		local d = e and mobs[e.name]
-		if d then if d.hostile then hostile = hostile + 1 else passive = passive + 1 end end
+		if d and not d.npc then if d.hostile then hostile = hostile + 1 else passive = passive + 1 end end
 	end
 	return passive, hostile
 end

@@ -122,6 +122,7 @@ core.register_on_generated(function(minp, maxp)
 					if h then build.cottage(h, rng) end
 				end
 				core.log("action", "[afcraft] village at " .. core.pos_to_string(o))
+				afcraft.add_village({x = o.x + 2, y = o.y + 1, z = o.z + 2})
 				return
 			end
 		else

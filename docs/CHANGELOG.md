@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6 (2026-12-30)
+- Villagers (farmer, mason, trader) live in newly generated villages and trade goods.
+  A trade happens only if you can pay and have room for what you get.
+- The Windows package has "Start AFCRAFT.bat".
+- Tested on Linux only: a village generates with three villagers; trading, refusal without
+  goods and a full inventory behave correctly. Villages made by earlier versions stay empty.
+- Android version code 5180201.
+
 ## 0.5 (2026-12-29)
 - tools/rebrand.py turns clean Luanti 5.18.1 into AFCRAFT: program name, window title, menus,
   translations, icons, Android package, library and data folder (old worlds are moved, not copied).

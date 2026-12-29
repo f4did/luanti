@@ -39,6 +39,7 @@ jobs:
           test -f AFCRAFT/games/afcraft/game.conf
           printf 'menu_last_game = afcraft\nviewing_range = 160\nfps_max = 60\nenable_dynamic_shadows = false\nshow_technical_names = false\n' > AFCRAFT/minetest.conf
           cp engine/AFCRAFT-NOTICE.txt engine/COPYING.LESSER AFCRAFT/
+          printf '@echo off\r\nstart "" "%%~dp0bin\\afcraft.exe"\r\n' > "AFCRAFT/Start AFCRAFT.bat"
       - uses: actions/upload-artifact@v7
         with:
           name: AFCRAFT-windows
