@@ -1,0 +1,79 @@
+name: Build AFCRAFT
+
+on:
+  push:
+    branches: [afcraft]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: luanti-org/luanti
+          ref: 5.18.1
+          path: engine
+      - name: Rebrand
+        run: |
+          sudo apt-get update && sudo apt-get install -y python3-pil
+          python3 tools/rebrand.py engine
+      - name: Install compiler
+        working-directory: engine
+        run: |
+          source ./util/ci/common.sh
+          install_mingw_deps 64 false
+          sudo ./util/buildbot/download_toolchain.sh /usr
+      - name: Build
+        working-directory: engine
+        run: EXISTING_MINETEST_DIR=$PWD ./util/buildbot/buildwin64.sh B
+      - name: Package
+        run: |
+          mkdir unpack && unzip -q engine/B/build/*.zip -d unpack
+          mv unpack/* AFCRAFT
+          test -f AFCRAFT/bin/afcraft.exe
+          test -f AFCRAFT/games/afcraft/game.conf
+          printf 'menu_last_game = afcraft\nviewing_range = 160\nfps_max = 60\nenable_dynamic_shadows = false\nshow_technical_names = false\n' > AFCRAFT/minetest.conf
+          cp engine/AFCRAFT-NOTICE.txt engine/COPYING.LESSER AFCRAFT/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: AFCRAFT-windows
+          path: AFCRAFT
+
+  android:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_BASE64: ${{ secrets.AFCRAFT_KEYSTORE_BASE64 }}
+      KEY_PASSWORD: ${{ secrets.AFCRAFT_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: luanti-org/luanti
+          ref: 5.18.1
+          path: engine
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Rebrand
+        run: |
+          sudo apt-get update && sudo apt-get install -y python3-pil gettext
+          python3 tools/rebrand.py engine
+      - name: Signing key
+        if: env.KEYSTORE_BASE64 != ''
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/afcraft.jks"
+          printf 'keystore=%s\nkeystore.password=%s\nkey=afcraft\nkey.password=%s\n' \
+            "$RUNNER_TEMP/afcraft.jks" "$KEY_PASSWORD" "$KEY_PASSWORD" > engine/android/local.properties
+      - name: Build
+        working-directory: engine/android
+        run: ./gradlew assemblerelease
+      - uses: actions/upload-artifact@v7
+        with:
+          name: AFCRAFT-android-arm64
+          path: engine/android/app/build/outputs/apk/release/app-arm64-v8a-release*.apk

@@ -1,0 +1,56 @@
+diff --git a/src/mapgen/mg_schematic.cpp b/src/mapgen/mg_schematic.cpp
+index d671d659..7d722e6b 100644
+--- a/src/mapgen/mg_schematic.cpp
++++ b/src/mapgen/mg_schematic.cpp
+@@ -109,8 +109,15 @@ void Schematic::resolveNodeNames()
+ }
+ 
+ 
++static u64 placementSeed(v3s16 p)
++{
++	return ((u64)(u16)p.X << 32) | ((u64)(u16)p.Y << 16) | (u64)(u16)p.Z;
++}
++
++
+ void Schematic::blitToVManip(MMVManip *vm, v3s16 p, Rotation rot, bool force_place)
+ {
++	PcgRandom pr(placementSeed(p));
+ 	assert(schemdata && slice_probs);
+ 	sanity_check(m_ndef != NULL);
+ 
+@@ -150,7 +157,7 @@ void Schematic::blitToVManip(MMVManip *vm, v3s16 p, Rotation rot, bool force_pla
+ 	s16 y_map = p.Y;
+ 	for (s16 y = 0; y != sy; y++) {
+ 		if ((slice_probs[y] != MTSCHEM_PROB_ALWAYS) &&
+-			(slice_probs[y] <= myrand_range(1, MTSCHEM_PROB_ALWAYS)))
++			(slice_probs[y] <= pr.range(1, MTSCHEM_PROB_ALWAYS)))
+ 			continue;
+ 
+ 		for (s16 z = 0; z != sz; z++) {
+@@ -177,7 +184,7 @@ void Schematic::blitToVManip(MMVManip *vm, v3s16 p, Rotation rot, bool force_pla
+ 				}
+ 
+ 				if ((placement_prob != MTSCHEM_PROB_ALWAYS) &&
+-					(placement_prob <= myrand_range(1, MTSCHEM_PROB_ALWAYS)))
++					(placement_prob <= pr.range(1, MTSCHEM_PROB_ALWAYS)))
+ 					continue;
+ 
+ 				vm->m_data[vi] = schemdata[i];
+@@ -201,7 +208,7 @@ bool Schematic::placeOnVManip(MMVManip *vm, v3s16 p, u32 flags,
+ 
+ 	//// Determine effective rotation and effective schematic dimensions
+ 	if (rot == ROTATE_RAND)
+-		rot = (Rotation)myrand_range(ROTATE_0, ROTATE_270);
++		rot = (Rotation)PcgRandom(placementSeed(p) ^ 0x5bd1e995).range(ROTATE_0, ROTATE_270);
+ 
+ 	v3s16 s = (rot == ROTATE_90 || rot == ROTATE_270) ?
+ 		v3s16(size.Z, size.Y, size.X) : size;
+@@ -230,7 +237,7 @@ void Schematic::placeOnMap(ServerMap *map, v3s16 p, u32 flags,
+ 
+ 	//// Determine effective rotation and effective schematic dimensions
+ 	if (rot == ROTATE_RAND)
+-		rot = (Rotation)myrand_range(ROTATE_0, ROTATE_270);
++		rot = (Rotation)PcgRandom(placementSeed(p) ^ 0x5bd1e995).range(ROTATE_0, ROTATE_270);
+ 
+ 	v3s16 s = (rot == ROTATE_90 || rot == ROTATE_270) ?
+ 			v3s16(size.Z, size.Y, size.X) : size;

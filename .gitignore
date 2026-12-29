@@ -1,0 +1,5 @@
+*.jks
+*.keystore
+*password*
+local.properties
+__pycache__/

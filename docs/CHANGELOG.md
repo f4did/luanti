@@ -1,0 +1,52 @@
+# Changelog
+
+## 0.5 (2026-12-29, not yet built for Windows or Android)
+- tools/rebrand.py turns clean Luanti 5.18.1 into AFCRAFT: program name, window title, menus,
+  translations, icons, Android package, library and data folder (old worlds are moved, not copied).
+  Copyright notices, licence files and one Licences page are kept.
+- ci/build.yml builds Windows and Android on GitHub.
+- New players are lifted out of trees at first spawn (not yet tested).
+- Verified on Linux: the rebranded client compiles, opens, creates and plays a world.
+  Android Java changes and the Windows cross-build have never been compiled.
+
+## 0.4 (2026-12-29)
+- Builder Wand (Creative): two corners, then fill, clear, copy, paste, undo (5 steps).
+  Limit 20,000 blocks. Never overwrites containers holding items. Also /build.
+- Houses, towers, wells, desert ruins and small villages in newly generated land, with loot chests.
+- Automatic backup before playing: once a day and after an AFCRAFT update; three are kept.
+  Skipped for worlds whose map is over 300 MB.
+- Tested on Linux only: wand paste, undo and limits; structures generate; backup pruning.
+  Not tested on Windows or Android. The wand's touch controls are untested.
+- Android version code 5180103.
+
+## 0.3 (2026-12-29)
+- Back up a world and restore it as a new world; export to an .afworld file; import.
+  Imports never overwrite, and world mods or world settings in a file are refused.
+- Exports leave out account passwords.
+- Phone: exports can be shared to another app. Importing a file from outside the app
+  is not possible yet.
+- Tested on Linux only: export, import, backup and restore give identical files;
+  crafted bad archives are refused. Not tested on Android or Windows, or with a large world.
+- Android version code 5180102.
+
+## 0.2 (2026-12-29)
+- New start screen and world, join and about menus. No online update check.
+- From 26 to 148 block types (counting door halves and growth stages): stones, birch and pine,
+  12 colours of fabric, concrete and stained glass, slabs, stairs, fences, panes, doors.
+- Torch, ladder, bookshelf, table, chest, sign, bed, furnace.
+- Iron and crystal tools, swords, hoes, farming, food and hunger (survival).
+- Sheep-like and chicken-like animals; a night creature. Creatures are not saved with the world.
+- Inventory with categories, search and a recipe guide; first-join help.
+- Birch forest, taiga, badlands and swamp. Unexplored parts of 0.1 worlds may show
+  a sharp border where new terrain starts.
+- Android version code 5180101 so the app unpacks the new files.
+
+## 0.1
+- First playable build.
+
+## Tested for 0.2 (Linux, Luanti 5.18.1)
+Headless: a world written by 0.1 keeps its blocks; recipes reference existing items; door,
+dye and slab crafting; furnace; sapling growth; creature spawning.
+On screen: menus, new world, play, host, join over loopback, inventory, blocks, creatures.
+Not tested: the Windows and Android packages on real hardware, touch input, sound,
+two separate devices over Wi-Fi, long sessions, frame rate with creatures.
