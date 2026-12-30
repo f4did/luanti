@@ -19,7 +19,8 @@ local function register(name, d)
 	local full = "afcraft:" .. name
 	mobs[full] = d
 	core.register_entity(full, {
-		initial_properties = {visual = "mesh", mesh = "af_" .. name .. ".glb", textures = {"af_mob_" .. name .. ".png"},
+		initial_properties = {visual = "mesh", mesh = "af_" .. name .. ".glb", textures = {"af_mob_" .. name .. ".png", "af_mob_" .. name .. ".png", "af_mob_" .. name .. ".png",
+				"af_mob_" .. name .. ".png", "af_mob_" .. name .. ".png", "af_mob_" .. name .. ".png"},
 			visual_size = {x = 10, y = 10}, collisionbox = d.box, selectionbox = d.box, physical = true,
 			collide_with_objects = true, stepheight = 1.1, hp_max = d.hp, static_save = false,
 			makes_footstep_sound = true, backface_culling = false},

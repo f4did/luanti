@@ -1,7 +1,7 @@
 local F = core.formspec_escape
 local PER_PAGE, COLS = 40, 8
 local state, list = {}, {}
-local TABS_CREATIVE = {{"all", "All"}, {"build", "Build"}, {"colour", "Colour"}, {"shape", "Shapes"}, {"nature", "Nature"}, {"item", "Items"}, {"recipes", "Recipes"}}
+local TABS_CREATIVE = {{"all", "All"}, {"build", "Build"}, {"colour", "Colour"}, {"shape", "Shapes"}, {"home", "Home"}, {"nature", "Nature"}, {"item", "Items"}, {"recipes", "Recipes"}}
 local TABS_SURVIVAL = {{"craft", "Inventory"}, {"recipes", "Recipes"}}
 
 core.register_on_mods_loaded(function()
@@ -12,7 +12,7 @@ core.register_on_mods_loaded(function()
 			list[#list + 1] = {name = name, cat = cat, text = (def.description or name):lower()}
 		end
 	end
-	local order = {build = 1, colour = 2, shape = 3, nature = 4, item = 5}
+	local order = {build = 1, colour = 2, shape = 3, home = 4, nature = 5, item = 6}
 	table.sort(list, function(a, b)
 		if a.cat ~= b.cat then return order[a.cat] < order[b.cat] end
 		return a.name < b.name
@@ -81,8 +81,8 @@ local function refresh(player)
 	local fs = {"formspec_version[4]size[10.75,12]"}
 	local w = 9.75 / #tabs
 	for i, t in ipairs(tabs) do
-		fs[#fs + 1] = ("style[tab_%s;textcolor=%s]button[%f,0.25;%f,0.8;tab_%s;%s]"):format(
-			t[1], st.tab == t[1] and "#ffd150" or "#ffffff", 0.5 + (i - 1) * w, w, t[1], t[2])
+		local skin = st.tab == t[1] and "style[tab_%s;bgimg=af_gold.png;bgimg_hovered=af_gold.png;textcolor=#3a2004;font=bold]" or "style[tab_%s;textcolor=#ffffff]"
+		fs[#fs + 1] = (skin .. "button[%f,0.25;%f,0.8;tab_%s;%s]"):format(t[1], 0.5 + (i - 1) * w, w - 0.04, t[1], t[2])
 	end
 	if st.tab == "craft" then
 		fs[#fs + 1] = "label[0.8,1.6;Crafting]list[current_player;craft;0.8,2;3,3;]label[4.9,3.8;=>]" ..
@@ -111,10 +111,24 @@ end
 local function welcome(name)
 	local info = core.get_player_window_information and core.get_player_window_information(name)
 	local touch = info and info.touch_controls
-	local help = touch and "Drag to look. Use the joystick to move.\nHold on a block to break it, tap to place.\nThe inventory button opens blocks and recipes."
-		or "W A S D to move, Space to jump.\nLeft click breaks, right click places or opens.\nI opens the inventory and recipes. K toggles flying."
-	core.show_formspec(name, "afcraft:welcome", "formspec_version[4]size[10,6]label[0.6,0.8;Welcome to AFCRAFT]" ..
-		"textarea[0.6,1.4;8.8,2.8;;;" .. F(help) .. "]button_exit[3,4.6;4,1;go;Start playing]")
+	local cards = touch and {
+		{"Move", "Use the joystick. Drag the screen to look around."},
+		{"Build", "Hold a block to break it. Tap to place or use."},
+		{"Discover", "The inventory button opens blocks, recipes and the map."},
+	} or {
+		{"Move", "W A S D to walk, Space to jump. K toggles flying."},
+		{"Build", "Left click breaks. Right click places, opens, sits or sleeps."},
+		{"Discover", "I opens blocks, recipes, ready-made buildings and the map."},
+	}
+	local fs = {"formspec_version[6]size[11,7.4]style_type[label;font=bold;font_size=+8]label[0.6,0.8;Welcome to AFCRAFT]" ..
+		"style_type[label;font=normal;font_size=+0]box[0.6,1.25;1.6,0.07;#ffc348]"}
+	for i, c in ipairs(cards) do
+		local y = 1.65 + (i - 1) * 1.4
+		fs[#fs + 1] = ("image[0.6,%f;9.8,1.25;af_btn.png;15]style_type[label;font=bold;textcolor=#ffc348]label[1,%f;%s]" ..
+			"style_type[label;font=normal;textcolor=#ffffff]label[1,%f;%s]"):format(y, y + 0.38, F(c[1]), y + 0.88, F(c[2]))
+	end
+	fs[#fs + 1] = "style[go;bgimg=af_gold.png;bgimg_hovered=af_gold.png;textcolor=#3a2004;font=bold]button_exit[3.5,6;4,1;go;Start playing]"
+	core.show_formspec(name, "afcraft:welcome", table.concat(fs))
 end
 
 core.register_on_joinplayer(function(player)
@@ -128,9 +142,9 @@ core.register_on_joinplayer(function(player)
 	player:hud_set_hotbar_itemcount(8)
 	player:hud_set_hotbar_image("af_hotbar.png")
 	player:hud_set_hotbar_selected_image("af_hotbar_selected.png")
-	player:set_formspec_prepend("bgcolor[#00000000]background9[0,0;1,1;af_panel.png;true;12]" ..
-		"style_type[button;bgimg=af_btn.png;bgimg_hovered=af_btn_hover.png;bgimg_pressed=af_btn_press.png;bgimg_middle=8;border=false]" ..
-		"listcolors[#3a4252;#5b6880;#11151d;#171c26;#ffffff]")
+	player:set_formspec_prepend("bgcolor[#00000000]background9[0,0;1,1;af_panel.png;true;15]" ..
+		"style_type[button;bgimg=af_btn.png;bgimg_hovered=af_btn_hover.png;bgimg_pressed=af_btn_press.png;bgimg_middle=15;border=false]" ..
+		"listcolors[#232c4a;#3d5a86;#6478b4;#141a30;#ffffff]")
 	if creative then
 		local privs = core.get_player_privs(name)
 		privs.fly, privs.fast = true, true

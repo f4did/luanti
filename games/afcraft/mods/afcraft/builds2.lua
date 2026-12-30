@@ -81,7 +81,7 @@ add("secret_base", "Secret Base", function()
 	-- hollow trunk: the way in is inside the old tree
 	c:box(8, 1, 3, 10, 2, 5, "oak_log"); c:box(9, 1, 3, 9, 2, 4, "air"); c:box(9, -8, 4, 9, 0, 4, "ladder", 4); c:box(9, -8, 5, 9, -1, 5, "oak_log")
 	c:box(2, -8, 3, 16, -5, 16, "air"); c:box(2, -9, 3, 16, -9, 16, "pine_planks"); c:box(9, -8, 5, 9, -5, 5, "oak_log")
-	c:set(4, -8, 14, "bed"); c:set(5, -8, 14, "bed"); c:box(13, -8, 14, 15, -8, 14, "chest"); c:box(3, -8, 8, 3, -7, 11, "bookshelf")
+	c:bed(4, -8, 14); c:bed(5, -8, 14); c:box(13, -8, 14, 15, -8, 14, "chest"); c:box(3, -8, 8, 3, -7, 11, "bookshelf")
 	c:box(8, -8, 10, 10, -8, 11, "table")
 	for _, p in ipairs({{4, 5}, {14, 5}, {4, 13}, {14, 13}, {9, 9}}) do c:set(p[1], -5, p[2], "lamp") end
 	return c
@@ -266,7 +266,7 @@ add("treehouse", "Giant Treehouse", function()
 	c:walls(7, 15, 7, 17, 18, 17, "birch_planks"); c:box(10, 15, 10, 14, 18, 14, "oak_log"); c:box(12, 15, 7, 12, 16, 7, "air")
 	for _, x in ipairs({9, 15}) do c:box(x, 16, 7, x, 17, 7, "glass"); c:box(x, 16, 17, x, 17, 17, "glass") end
 	fence_ring(c, 5, 5, 19, 19, 15); c:box(12, 15, 5, 12, 15, 5, "air")
-	c:set(8, 15, 16, "bed"); c:set(16, 15, 16, "chest"); c:set(8, 15, 8, "lamp"); c:set(16, 15, 8, "lamp")
+	c:bed(8, 15, 16); c:set(16, 15, 16, "chest"); c:set(8, 15, 8, "lamp"); c:set(16, 15, 8, "lamp")
 	for i = 0, 4 do c:box(3 + i, 19 + i * 2, 3 + i, 21 - i, 20 + i * 2, 21 - i, "oak_leaves") end
 	c:box(10, 19, 10, 14, 22, 14, "oak_log")
 	for _, p in ipairs({{9, 9}, {15, 9}, {9, 15}, {15, 15}}) do c:box(p[1], 1, p[2], p[1] + 0, 2, p[2], "oak_log") end

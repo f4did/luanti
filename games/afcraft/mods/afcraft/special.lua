@@ -12,14 +12,21 @@ local function dress(player)
 	local meta = player:get_meta()
 	local g = meta:get_string("afcraft:gender") == "f" and "f" or "m"
 	local coat = meta:get_int("afcraft:coat") == 1 and "_coat" or ""
+	local skin = "af_player_" .. g .. coat .. ".png"
 	player:set_properties({visual = "mesh", mesh = "af_player_" .. g .. ".glb",
-		textures = {"af_player_" .. g .. coat .. ".png"}, visual_size = {x = 10, y = 10}})
+		textures = {skin, skin, skin, skin, skin}, visual_size = {x = 10, y = 10}})
 end
 
 local function choose(name)
-	core.show_formspec(name, "afcraft:looks", "formspec_version[4]size[8,3.6]label[0.6,0.7;Choose your character]" ..
-		"button_exit[0.6,1.4;3.2,1.2;m;Male]button_exit[4.2,1.4;3.2,1.2;f;Female]" ..
-		"label[0.6,3.1;Change it any time with /character]")
+	local fs = {"formspec_version[6]size[9,7.6]style_type[label;font=bold;font_size=+6]label[0.6,0.75;Choose your character]" ..
+		"style_type[label;font=normal;font_size=+0]box[0.6,1.2;1.6,0.07;#ffc348]"}
+	for i, g in ipairs({{"m", "Male"}, {"f", "Female"}}) do
+		local x = 0.6 + (i - 1) * 4.05
+		fs[#fs + 1] = ("image[%f,1.55;3.75,4.1;af_btn.png;15]image[%f,1.7;2.28,3.8;af_portrait_%s.png]" ..
+			"button_exit[%f,5.85;3.75,0.9;%s;%s]"):format(x, x + 0.73, g[1], x, g[1], g[2])
+	end
+	fs[#fs + 1] = "label[0.6,7.15;Change it any time with /character]"
+	core.show_formspec(name, "afcraft:looks", table.concat(fs))
 end
 core.register_chatcommand("character", {description = "Choose male or female", func = function(name) choose(name) return true end})
 
@@ -387,8 +394,10 @@ local gait = {}
 core.register_globalstep(function()
 	for _, player in ipairs(core.get_connected_players()) do
 		local name, v = player:get_player_name(), player:get_velocity()
+		if afcraft.furniture and afcraft.furniture.resting[name] then gait[name] = nil else
 		gait[name] = gait[name] or {}
 		afcraft.walk(gait[name], player, not player:get_attach() and v.x * v.x + v.z * v.z > 1, 1.6)
+		end
 	end
 end)
 core.register_on_leaveplayer(function(player) gait[player:get_player_name()] = nil end)

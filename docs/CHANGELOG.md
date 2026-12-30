@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.11 (2026-12-31)
+- Sit on chairs (oak, birch, pine), stools and sofas (12 colours). Sneak or jump to stand.
+- Beds are two blocks long, in five colours. Sleeping at night skips to morning once every player is
+  in bed, heals, and saves the respawn point. No sleeping with danger nearby.
+- New blocks: carpets, checker tiles, coloured bricks and neon lights in 12 colours, parquet floors,
+  barrel, crate, cabinet, kitchen counter, fridge, sink, television, computer, fireplace, clock,
+  lantern, lamp post and flower pots. New "Home" tab in the creative inventory.
+- New start screen (animated island, logo shine, sparks), "Continue" button, tips; new panels,
+  buttons, health/food/water icons, crosshair, hotbar, welcome and character screens.
+- Tested on Linux only with simulated input: sitting, sleeping, the new appliances, all 49 ready-made
+  places, menu clicks and Continue. Touch, multiplayer sleeping, Windows and Android are untested.
+- Android version code 5180206 (cloud), 5180108 (local package).
+
 ## 0.10 (2026-12-30)
 - Electricity: cable, lever, button, pressure plate, night sensor, power lamp, launch pad, alarm;
   doors open when powered. New place: Smart Home.

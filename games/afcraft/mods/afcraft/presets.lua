@@ -17,6 +17,12 @@ function Canvas:set(x, y, z, name, p2)
 	self.cells[x .. "," .. y .. "," .. z] = {x = x, y = y, z = z,
 		name = name == "air" and "air" or "afcraft:" .. name, p2 = p2 or 0}
 end
+-- head of the bed at x,y,z and its foot one block nearer the front
+function Canvas:bed(x, y, z, colour)
+	local c = colour and ("_" .. colour) or ""
+	self:set(x, y, z, "bed_head" .. c)
+	self:set(x, y, z - 1, "bed" .. c)
+end
 function Canvas:box(x1, y1, z1, x2, y2, z2, name, p2)
 	for x = x1, x2 do for y = y1, y2 do for z = z1, z2 do self:set(x, y, z, name, p2) end end end
 end
@@ -89,7 +95,8 @@ local make = {}
 function make.house()
 	local c = block({w = 9, d = 9, wall = "oak_planks", trim = "oak_log", roof = "brick", label = "Home", floor = "birch_planks"})
 	for _, x in ipairs({0, 8}) do c:box(x, 1, 1, x, 4, 1, "oak_log"); c:box(x, 1, 8, x, 4, 8, "oak_log") end
-	c:set(1, 1, 7, "bed"); c:set(2, 1, 7, "bed")
+	c:bed(1, 1, 7); c:bed(2, 1, 7)
+	c:set(5, 1, 6, "chair_oak", 3); c:set(2, 1, 1, "sofa_red", 2); c:set(3, 1, 1, "sofa_red", 2)
 	desk(c, 6, 1, 6); c:set(7, 1, 3, "furnace", 1); chest(c, 1, 1, 3); shelves(c, 4, 5, 1, 7)
 	return c
 end
@@ -99,7 +106,7 @@ function make.villa()
 		label = "Villa", floor = "birch_planks", double = true})
 	c:box(1, 1, 8, 3, 1, 8, "fabric_blue"); desk(c, 2, 1, 6)
 	c:set(11, 1, 4, "furnace", 1); c:box(9, 1, 3, 9, 1, 5, "table"); chest(c, 11, 1, 6)
-	for _, x in ipairs({1, 2, 4, 5}) do c:set(x, 5, 9, "bed") end
+	for _, x in ipairs({1, 2, 4, 5}) do c:bed(x, 5, 9) end
 	shelves(c, 1, 2, 5, 2); desk(c, 8, 5, 4)
 	return c
 end
@@ -109,7 +116,7 @@ function make.apartments()
 	for f = 0, 3 do
 		local y = f * 4 + 1
 		c:walls(7, y, 6, 7, y + 2, 9, "concrete_white")
-		for _, x in ipairs({1, 9}) do c:set(x, y, 9, "bed"); desk(c, x + 2, y, 8); chest(c, x + 1, y, 9) end
+		for _, x in ipairs({1, 9}) do c:bed(x, y, 9); desk(c, x + 2, y, 8); chest(c, x + 1, y, 9) end
 	end
 	return c
 end
@@ -119,7 +126,7 @@ function make.hotel()
 		window = "glass_blue", label = "Grand Hotel", floor = "polished_marble", double = true})
 	c:box(mid - 2, 1, 5, mid + 1, 1, 5, "table")
 	for f = 1, 5 do
-		for _, x in ipairs({1, 4, 7}) do c:set(x, f * 4 + 1, 11, "bed"); c:set(x + 1, f * 4 + 1, 11, "table") end
+		for _, x in ipairs({1, 4, 7}) do c:bed(x, f * 4 + 1, 11); c:set(x + 1, f * 4 + 1, 11, "table") end
 		c:box(1, f * 4 + 1, 2, 2, f * 4 + 1, 2, "fabric_red")
 	end
 	return c
@@ -132,7 +139,7 @@ function make.police()
 	-- two cells with iron bars
 	c:box(1, 1, 9, 9, 3, 9, "fence_pine")
 	c:box(5, 1, 10, 5, 3, 11, "iron_block")
-	for _, x in ipairs({2, 7}) do c:box(x, 1, 9, x, 2, 9, "air"); c:set(x + 1, 1, 11, "bed") end
+	for _, x in ipairs({2, 7}) do c:box(x, 1, 9, x, 2, 9, "air"); c:bed(x + 1, 1, 11) end
 	desk(c, 3, 5, 4); desk(c, 7, 5, 4); desk(c, 11, 5, 4); chest(c, 1, 5, 2); shelves(c, 4, 8, 5, 11)
 	c:set(2, top + 1, 2, "concrete_red"); c:set(3, top + 1, 2, "concrete_blue")
 	c:set(2, top + 2, 2, "glass_red"); c:set(3, top + 2, 2, "glass_blue")
@@ -150,7 +157,7 @@ function make.fire_station()
 		c:box(x + 1, 3, 6, x + 3, 3, 9, "ladder", 1)
 		for _, z in ipairs({4, 9}) do c:set(x + 1, 1, z, "concrete_black"); c:set(x + 3, 1, z, "concrete_black") end
 	end
-	for _, x in ipairs({2, 4, 14, 16}) do c:set(x, 6, 10, "bed") end
+	for _, x in ipairs({2, 4, 14, 16}) do c:bed(x, 6, 10) end
 	chest(c, 9, 1, 11); shelves(c, 7, 9, 6, 11); desk(c, 9, 6, 5)
 	return c
 end
@@ -163,7 +170,7 @@ function make.hospital()
 	c:box(mid - 3, 1, 5, mid + 1, 1, 5, "table")
 	for f = 1, 2 do
 		local y = f * 4 + 1
-		for x = 2, 17, 3 do c:set(x, y, 13, "bed"); c:set(x, y, 12, "bed"); c:set(x + 1, y, 13, "table") end
+		for x = 2, 17, 3 do c:bed(x, y, 13, "white"); c:set(x + 1, y, 13, "table") end
 	end
 	chest(c, 1, 1, 13); shelves(c, 2, 5, 1, 13)
 	return c

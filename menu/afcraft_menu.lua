@@ -1,6 +1,6 @@
 -- AFCRAFT start screen and menus
 -- SPDX-License-Identifier: LGPL-2.1-or-later
-local GAME, VERSION = "afcraft", "0.10"
+local GAME, VERSION = "afcraft", "0.11"
 local ART = core.get_mainmenu_path() .. DIR_DELIM .. "afcraft" .. DIR_DELIM
 local E = core.formspec_escape
 local transfer = dofile(core.get_mainmenu_path() .. DIR_DELIM .. "afcraft_transfer.lua")
@@ -8,20 +8,49 @@ local ANDROID = PLATFORM == "Android"
 local function art(n) return E(ART .. n .. ".png") end
 
 local function style(selector, skin)
-	return ("style[%s;border=false;bgimg=%s;bgimg_hovered=%s;bgimg_pressed=%s;bgimg_middle=10;textcolor=#ffffff]"):format(
-		selector, art(skin), art(skin .. "_hover"), art(skin .. "_press"))
+	local ink = skin == "gold" and "#3a2004" or "#ffffff"
+	return ("style[%s;border=false;bgimg=%s;bgimg_hovered=%s;bgimg_pressed=%s;bgimg_middle=15;textcolor=%s]"):format(
+		selector, art(skin), art(skin .. "_hover"), art(skin .. "_press"), ink)
+end
+
+local function animated(x, y, w, h, name, frames, ms)
+	return ("animated_image[%f,%f;%f,%f;%s;%s;%d;%d]"):format(x, y, w, h, name, art(name), frames, ms)
 end
 
 local function frame(w, h)
 	return { "formspec_version[6]", ("size[%f,%f]"):format(w, h), "bgcolor[#00000000;neither]",
 		"style_type[button;border=false;bgimg=" .. art("btn") .. ";bgimg_hovered=" .. art("btn_hover") ..
-		";bgimg_pressed=" .. art("btn_press") .. ";bgimg_middle=10]" }
+		";bgimg_pressed=" .. art("btn_press") .. ";bgimg_middle=15]",
+		animated(0, 0, w, h, "sparks", 20, 120) }
 end
 
 local function panel(fs, x, y, w, h, title)
-	fs[#fs + 1] = ("background9[%f,%f;%f,%f;%s;false;12]"):format(x, y, w, h, art("panel"))
+	-- an image (not a background) so that the sparks stay behind it
+	fs[#fs + 1] = ("image[%f,%f;%f,%f;%s;15]"):format(x, y, w, h, art("panel"))
 	if title then
-		fs[#fs + 1] = ("style_type[label;font=bold;font_size=+4]label[%f,%f;%s]style_type[label;font=normal;font_size=+0]"):format(x + 0.5, y + 0.55, E(title))
+		fs[#fs + 1] = ("style_type[label;font=bold;font_size=+5]label[%f,%f;%s]style_type[label;font=normal;font_size=+0]"):format(x + 0.5, y + 0.55, E(title))
+		fs[#fs + 1] = ("box[%f,%f;1.2,0.07;#ffc348]"):format(x + 0.5, y + 0.9)
+	end
+end
+
+-- an icon lying on the left side of a button
+local function icon(fs, x, y, name)
+	fs[#fs + 1] = ("image[%f,%f;0.55,0.55;%s]"):format(x, y, art("i_" .. name))
+end
+
+local TIPS = {
+	"Right-click a chair or sofa to sit down.",
+	"Sleep in a bed at night to skip to morning.",
+	"Press I for blocks, recipes and ready-made buildings.",
+	"A lever, a cable and a power lamp make your first circuit.",
+	"Open the map and tap it to see it bigger.",
+	"Back up a world before you try something wild.",
+}
+
+local function last_world()
+	local last = core.settings:get("afcraft_last_world")
+	for i, w in ipairs(menudata.worldlist:get_list()) do
+		if w.name == last then return i, w.name end
 	end
 end
 
@@ -43,16 +72,41 @@ end
 
 local screens = {}
 
-function screens.home(data, fs)
-	fs = frame(16, 10.4)
-	fs[#fs + 1] = "image[2.5,0.1;11,2.75;" .. art("logo") .. "]"
-	fs[#fs + 1] = "style_type[label;font=bold]label[5.45,3.15;Build. Explore. Survive.]style_type[label;font=normal]"
-	fs[#fs + 1] = style("play", "gold") .. "style[play;font=bold;font_size=+8]"
-	fs[#fs + 1] = "button[4.5,3.7;7,1.4;play;PLAY]"
-	fs[#fs + 1] = "button[4.5,5.3;7,1;multi;Join a friend]"
-	fs[#fs + 1] = "button[4.5,6.5;3.4,1;settings;Settings]button[8.1,6.5;3.4,1;about;About]"
-	fs[#fs + 1] = "button[4.5,7.7;7,1;quit;Quit]"
-	fs[#fs + 1] = "label[0.2,10.05;AFCRAFT " .. VERSION .. "  -  works fully offline]"
+function screens.home(data)
+	local fs = frame(16, 10.4)
+	data.tip = data.tip or math.random(#TIPS)
+	fs[#fs + 1] = animated(8.1, 0.55, 7.6, 7.6, "island", 12, 160)
+	fs[#fs + 1] = animated(0.55, 0.45, 7.4, 1.6, "logo_shine", 30, 70)
+	fs[#fs + 1] = "style_type[label;font=bold;font_size=+3]label[0.75,2.45;" .. E("Build.  Explore.  Survive.") ..
+		"]style_type[label;font=normal;font_size=+0]"
+
+	local _, name = last_world()
+	panel(fs, 0.5, 2.9, 7.4, name and 6.75 or 5.55)
+	local y = 3.25
+	fs[#fs + 1] = style("play", "gold") .. "style[play;font=bold;font_size=+9]"
+	fs[#fs + 1] = ("button[0.9,%f;6.6,1.5;play;PLAY]"):format(y)
+	icon(fs, 1.35, y + 0.47, "play")
+	y = y + 1.75
+	if name then
+		local shown = #name > 20 and name:sub(1, 18) .. "..." or name
+		fs[#fs + 1] = ("button[0.9,%f;6.6,1;resume;%s]"):format(y, E("Continue: " .. shown))
+		icon(fs, 1.2, y + 0.23, "resume")
+		y = y + 1.2
+	end
+	fs[#fs + 1] = ("button[0.9,%f;6.6,1;multi;Join a friend]"):format(y)
+	icon(fs, 1.2, y + 0.23, "friends")
+	y = y + 1.2
+	fs[#fs + 1] = ("button[0.9,%f;3.2,1;settings;Settings]button[4.3,%f;3.2,1;about;About]"):format(y, y)
+	icon(fs, 1.1, y + 0.23, "gear")
+	icon(fs, 4.5, y + 0.23, "info")
+	y = y + 1.2
+	fs[#fs + 1] = ("button[0.9,%f;6.6,0.8;quit;Quit]"):format(y)
+	icon(fs, 1.2, y + 0.13, "power")
+
+	panel(fs, 8.3, 8.3, 7.2, 1.35)
+	fs[#fs + 1] = "style_type[label;font=bold;textcolor=#ffc348]label[8.7,8.7;DID YOU KNOW]style_type[label;font=normal;textcolor=#ffffff]"
+	fs[#fs + 1] = "label[8.7,9.22;" .. E(TIPS[data.tip]) .. "]"
+	fs[#fs + 1] = "style_type[label;textcolor=#9aa8d8]label[0.6,10.05;AFCRAFT " .. VERSION .. "  -  works fully offline]style_type[label;textcolor=#ffffff]"
 	return fs
 end
 
@@ -239,7 +293,7 @@ end
 local function handle(this, fields)
 	local data = this.data
 	local screen = data.screen
-	local function go(s) data.screen, data.error, data.message = s, nil, nil; return true end
+	local function go(s) data.screen, data.error, data.message, data.tip = s, nil, nil, nil; return true end
 
 	if screen == "new" then
 		if fields.wname then data.wname = fields.wname end
@@ -247,6 +301,17 @@ local function handle(this, fields)
 	end
 
 	if screen == "home" then
+		if fields.resume then
+			refresh_worlds()
+			local i = last_world()
+			if i then
+				data.selected, data.host = i, false
+				start_world(this, fields)
+				-- if the backup failed, the warning is shown on the world list
+				if data.message then data.screen = "worlds"; ui.update() end
+			end
+			return true
+		end
 		if fields.play then
 			refresh_worlds()
 			local last = core.settings:get("afcraft_last_world")
@@ -387,7 +452,7 @@ end
 
 local function backdrop()
 	core.set_clouds(false)
-	core.set_background("background", ART .. "background.png")
+	core.set_background("background", ART .. "backdrop.png")
 	core.set_background("header", "")
 	core.set_background("footer", "")
 	core.set_background("overlay", "")

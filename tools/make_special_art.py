@@ -88,5 +88,4 @@ item('flask_empty', flask(False)); item('flask_full', flask(True))
 item('coat', lambda d: (d.polygon([(4,2),(11,2),(15,7),(12,9),(12,14),(3,14),(3,9),(0,7)], fill=(110,74,46,255), outline=(30,20,14,255)),
                         d.line((7,3,7,13), fill=(226,206,170,255), width=2)))
 item('sky_hook', lambda d: (d.line((2,14,10,6), fill=(96,70,44,255), width=2), d.arc((7,1,14,8), 180, 90, fill=(190,200,214,255), width=2)))
-def drop(colour): return lambda d: d.polygon([(8,1),(13,9),(11,14),(5,14),(3,9)], fill=colour, outline=(20,30,50,255))
-item('drop', drop((52,130,210,255))); item('drop_gone', drop((58,62,72,255)))
+# the thirst icons live in make_ui_art.py

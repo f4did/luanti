@@ -72,10 +72,6 @@ for kind,mat in (('wood',wood),('stone',stone)):
         else: d.ellipse((9,1,15,7),fill=mat+(255,))
         save(kind+'_'+t,im)
 save('hand',noise((196,148,112),8,27))
-bar=Image.new('RGBA',(8*24+8,32),(20,24,30,150)); d=ImageDraw.Draw(bar)
-for i in range(8): d.rectangle((5+i*24,5,26+i*24,26),outline=(150,160,175,200))
-bar.save(T+'af_hotbar.png')
-im=Image.new('RGBA',(32,32),(0,0,0,0)); ImageDraw.Draw(im).rectangle((2,2,29,29),outline=(255,208,80,255),width=3); im.save(T+'af_hotbar_selected.png')
 # sounds: filtered noise bursts
 def snd(n,dur,smooth,decay,tone=0,seed=0):
     rng=np.random.default_rng(seed); N=int(44100*dur); t=np.arange(N)/44100
@@ -217,15 +213,6 @@ for kind,mat in (('iron',(214,216,222)),('crystal',(90,232,226)),('wood',wood),(
             elif t=='shovel': d.ellipse((9,1,15,7),fill=m)
             else: d.line((6,3,12,3),fill=m,width=3); d.line((12,3,12,7),fill=m,width=2)
         save(kind+'_'+t,im)
-for n,c in (('food',(196,128,60)),('food_gone',(60,56,56))):
-    im,d=blank(); d.ellipse((2,2,11,11),fill=c+(255,),outline=(20,14,10,255)); d.line((9,9,13,13),fill=(232,226,210,255) if n=='food' else c+(255,),width=2); save(n,im)
-# UI panel and buttons
-def nine(n,fill,edge,hi,size=32):
-    im=Image.new('RGBA',(size,size),(0,0,0,0)); d=ImageDraw.Draw(im)
-    d.rounded_rectangle((0,0,size-1,size-1),radius=5,fill=fill,outline=edge,width=2); d.line((5,3,size-6,3),fill=hi)
-    im.save(T+n+'.png')
-nine('af_panel',(20,25,36,235),(255,200,72,255),(70,82,110,255),48)
-nine('af_btn',(52,64,92,255),(16,20,30,255),(96,112,150,255)); nine('af_btn_hover',(74,92,130,255),(255,200,72,255),(130,150,190,255)); nine('af_btn_press',(38,46,68,255),(255,200,72,255),(52,64,92,255))
 # creature atlases: 4 quadrants = body, face, head, legs
 def atlas(n,body,head,leg,eye,extra):
     im=Image.new('RGBA',(32,32))
@@ -261,13 +248,6 @@ snd('af_eat',.22,6,14,seed=8); snd('af_woolly',.35,10,7,260,9); snd('af_clucker'
 
 # ---------------- main menu art ----------------
 MA=ROOT+'/menu/afcraft/'
-def nine2(n,fill,edge,hi,size=40):
-    im=Image.new('RGBA',(size,size),(0,0,0,0)); d=ImageDraw.Draw(im)
-    d.rounded_rectangle((0,0,size-1,size-1),radius=8,fill=fill,outline=edge,width=3); d.line((8,4,size-9,4),fill=hi,width=2)
-    im.save(MA+n+'.png')
-nine2('panel',(16,21,32,225),(96,112,150,255),(56,68,96,255),64)
-nine2('btn',(40,50,74,240),(120,138,180,255),(78,94,130,255)); nine2('btn_hover',(62,78,114,250),(255,204,80,255),(110,130,176,255)); nine2('btn_press',(30,38,58,255),(255,204,80,255),(40,50,74,255))
-nine2('gold',(226,152,30,255),(255,226,140,255),(255,208,100,255)); nine2('gold_hover',(244,172,46,255),(255,250,220,255),(255,226,140,255)); nine2('gold_press',(190,122,20,255),(255,226,140,255),(226,152,30,255))
 # blocky logo
 GL={'A':["01110","10001","10001","11111","10001","10001","10001"],'F':["11111","10000","10000","11110","10000","10000","10000"],
  'C':["01111","10000","10000","10000","10000","10000","01111"],'R':["11110","10001","10001","11110","10100","10010","10001"],

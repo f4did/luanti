@@ -19,4 +19,5 @@ Standalone, offline-first voxel sandbox for Windows and Android.
 | menu/ | AFCRAFT start screen (replaces builtin/mainmenu; LGPL-2.1-or-later) |
 | tools/make_art.py, tools/mkapk.py | Generate art; inject menu and game into the official APK |
 
-menu/afcraft/background.png is a darkened screenshot of an AFCRAFT world.
+tools/menu_source.png is a darkened screenshot of an AFCRAFT world; tools/make_ui_art.py (run after
+the other art scripts) turns it and the logo into the menu and interface art.

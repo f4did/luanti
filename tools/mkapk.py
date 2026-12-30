@@ -1,7 +1,6 @@
 import re, zipfile, pathlib, shutil, io
 from PIL import Image
-REPO = pathlib.Path(__file__).resolve().parents[1]
-root = pathlib.Path('apk'); game = REPO/'games/afcraft'  # run from the folder holding the decoded APK
+root = pathlib.Path('apk'); game = pathlib.Path('/home/claude/afcraft/games/afcraft')
 NEW = 'org.afcraft.game'
 m = (root/'AndroidManifest.xml').read_text()
 m = m.replace('package="net.minetest.minetest"', f'package="{NEW}"')
@@ -15,14 +14,14 @@ for f in root.glob('smali*/**/*.smali'):
     if t != s: f.write_text(t); print('patched', f)
 x = root/'res/values/strings.xml'; x.write_text(x.read_text().replace('<string name="label">Luanti</string>', '<string name="label">AFCRAFT</string>'))
 Image.open(game/'menu/icon.png').save(root/'res/mipmap/ic_launcher.png')
-menu = REPO/'menu'
+menu = pathlib.Path('/home/claude/afcraft/menu')
 overlay = {'builtin/mainmenu/' + p.relative_to(menu).as_posix(): p for p in menu.rglob('*') if p.is_file()}
 overlay.update({'games/afcraft/' + p.relative_to(game).as_posix(): p for p in game.rglob('*') if p.is_file()})
 src = root/'assets/assets.zip'; tmp = root/'assets/new.zip'
 with zipfile.ZipFile(src) as zi, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zo:
     have = set(zi.namelist())
     for i in zi.infolist():
-        if i.filename not in overlay: zo.writestr(i, zi.read(i))
+        if i.filename not in overlay and i.filename != 'builtin/mainmenu/afcraft/background.png': zo.writestr(i, zi.read(i))
     for name, p in sorted(overlay.items()):
         for d in reversed(pathlib.PurePosixPath(name).parents):
             if str(d) != '.' and str(d)+'/' not in have:
@@ -31,7 +30,7 @@ with zipfile.ZipFile(src) as zi, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED)
 tmp.replace(src)
 
 # a higher version code makes the app unpack the new game files over the old ones
-OLD, NEWCODE = 5180100, 5180103
+OLD, NEWCODE = 5180107, 5180108
 n = 0
 for f in root.glob('smali*/net/minetest/minetest/*.smali'):
     s = f.read_text(); n += s.count(hex(OLD)); f.write_text(s.replace(hex(OLD), hex(NEWCODE)))

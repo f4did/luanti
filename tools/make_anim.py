@@ -42,7 +42,7 @@ def build(name):
             rows = [r if isinstance(r, (tuple, list)) else [r] for r in data]
             a['min'] = [min(c) for c in zip(*rows)]; a['max'] = [max(c) for c in zip(*rows)]
         accessors.append(a); return len(accessors) - 1
-    times = add([0, .25, .5, .75, 1.0], 'f', 5126, 'SCALAR', True)
+    times = add([0, .25, .5, .75, 1.0, 1.5, 2.0], 'f', 5126, 'SCALAR', True)
     for key, (pivot, faces) in groups.items():
         pos, uv, idx = [], [], []
         for face in faces:
@@ -62,7 +62,9 @@ def build(name):
         elif key.startswith('arm'):
             swing = -0.5 if key == 'arm1' else 0.5
         if swing:
-            rot = [(math.sin(a / 2), 0, 0, math.cos(a / 2)) for a in (0, swing, 0, -swing, 0)]
+            # 0..1 is the walk; 1.5..2 holds the sitting pose (legs forward, hands on lap)
+            sit = 0 if name not in PEOPLE else (math.pi / 2 if key.startswith('leg') else 0.45)
+            rot = [(math.sin(a / 2), 0, 0, math.cos(a / 2)) for a in (0, swing, 0, -swing, 0, sit, sit)]
             samplers.append({'input': times, 'output': add(rot, 'f', 5126, 'VEC4'), 'interpolation': 'LINEAR'})
             channels.append({'sampler': len(samplers) - 1, 'target': {'node': len(nodes) - 1, 'path': 'rotation'}})
     doc = {'asset': {'version': '2.0'}, 'scene': 0, 'scenes': [{'nodes': list(range(len(nodes)))}], 'nodes': nodes, 'meshes': meshes,

@@ -104,27 +104,3 @@ node("sign", "Sign", "build", {drawtype = "signlike", inventory_image = "af_sign
 	end})
 core.register_craft({output = "afcraft:sign 3", recipe = {{P, P, P}, {P, P, P}, {"", "afcraft:stick", ""}}})
 
--- bed: sets your respawn point and skips the night
-node("bed", "Bed", "build", {tiles = {"af_bed_top.png", "af_oak_planks.png", "af_bed_side.png"},
-	drawtype = "nodebox", paramtype = "light", paramtype2 = "facedir", node_box = {type = "fixed", fixed = {-0.5, -0.5, -0.5, 0.5, 0.06, 0.5}},
-	groups = {wood = 3}, sounds = S.wood,
-	on_rightclick = function(pos, _, player)
-		local name = player:get_player_name()
-		player:get_meta():set_string("afcraft:spawn", core.pos_to_string(pos))
-		local t = core.get_timeofday()
-		if (t > 0.78 or t < 0.22) and #core.get_connected_players() == 1 then
-			core.set_timeofday(0.23)
-			core.chat_send_player(name, "Good morning. Respawn point saved.")
-		else
-			core.chat_send_player(name, "Respawn point saved.")
-		end
-	end})
-core.register_craft({output = "afcraft:bed", recipe = {{"group:fabric", "group:fabric", "group:fabric"}, {P, P, P}}})
-core.register_on_respawnplayer(function(player)
-	local p = core.string_to_pos(player:get_meta():get_string("afcraft:spawn"))
-	if p and core.get_node_or_nil(p) == nil then core.load_area(p) end
-	if p and core.get_node(p).name == "afcraft:bed" then
-		player:set_pos({x = p.x, y = p.y + 0.6, z = p.z})
-		return true
-	end
-end)
