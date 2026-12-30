@@ -21,6 +21,12 @@ local function register(name, d)
 			self.object:set_armor_groups({fleshy = 100})
 			self.object:set_acceleration({x = 0, y = -9.8, z = 0})
 			self.t, self.turn, self.cool, self.scared = 0, 0, 0, 0
+			-- animals come as male and female
+			if d.sexed then
+				local male = math.random() < 0.5
+				self.object:set_properties({mesh = "af_" .. name .. (male and "_m" or "") .. ".obj",
+					infotext = (male and "Male " or "Female ") .. name})
+			end
 		end,
 		on_step = function(self, dt)
 			self.t = self.t + dt
@@ -51,8 +57,14 @@ local function register(name, d)
 			if d.hostile and (core.get_node_light(pos) or 0) > 13 and math.random() < 0.1 then obj:remove() return end
 			local v = obj:get_velocity()
 			if self.idle and not target and self.scared <= 0 then speed = 0 end
+			local chasing = false
+			if d.think then
+				local yaw, pace = d.think(self, pos)
+				if not obj:get_pos() then return end
+				if yaw then self.yaw, speed, chasing = yaw, pace, true end
+			end
 			-- villagers stay near home
-			if self.home and self.scared <= 0 and vector.distance(pos, self.home) > d.tether then
+			if self.home and not chasing and self.scared <= 0 and vector.distance(pos, self.home) > d.tether then
 				self.yaw = core.dir_to_yaw(vector.subtract(self.home, pos))
 				speed = d.speed
 			end
@@ -68,6 +80,7 @@ local function register(name, d)
 			local p = puncher and puncher:get_pos()
 			if p then self.yaw = core.dir_to_yaw(vector.subtract(self.object:get_pos(), p)) end
 			core.sound_play("af_" .. d.voice, {object = self.object, gain = 0.7}, true)
+			if d.punched then d.punched(self, puncher) end
 			if d.npc then return true end -- villagers cannot be hurt
 		end,
 		on_death = function(self)
@@ -80,9 +93,9 @@ end
 
 afcraft.register_mob = register
 
-register("woolly", {hp = 8, speed = 0.9, voice = "woolly", box = {-0.4, 0, -0.4, 0.4, 0.95, 0.4},
+register("woolly", {sexed = true, hp = 8, speed = 0.9, voice = "woolly", box = {-0.4, 0, -0.4, 0.4, 0.95, 0.4},
 	drops = {{"afcraft:fabric_white", 1}, {"afcraft:raw_meat 2", 1}}})
-register("clucker", {hp = 4, speed = 1.1, voice = "clucker", box = {-0.25, 0, -0.25, 0.25, 0.65, 0.25},
+register("clucker", {sexed = true, hp = 4, speed = 1.1, voice = "clucker", box = {-0.25, 0, -0.25, 0.25, 0.65, 0.25},
 	drops = {{"afcraft:raw_meat", 1}, {"afcraft:egg", 0.7}}})
 register("gloom", {hp = 14, speed = 1.7, voice = "gloom", hostile = true, damage = 2, box = {-0.3, 0, -0.3, 0.3, 1.5, 0.3},
 	drops = {{"afcraft:coal", 0.6}, {"afcraft:crystal", 0.08}}})

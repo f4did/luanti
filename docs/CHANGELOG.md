@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.8 (2026-12-30)
+From player feedback:
+- Heavier movement (less floaty), much quieter footsteps, a different sound for stone, wood, soil,
+  sand, leaves, snow, metal and glass.
+- Thirst (water flask), cold in snow and pine biomes (warm coat, torches, lamps).
+- Male or female character (/character), male and female animals, warm coat visible on the character.
+- Villages gain a doctor and an officer; a thief may steal food; Zib and the Watcher visit at night.
+- Sky Hook: swing to what you aim at.
+New builds (26, 46 in all): castle, secret base, parkour, maze, dungeon, skyscrapers, village,
+marketplace, amusement park, aquarium, treehouse, railway station, island, statue, space station
+and more. They are scenery: no trains, rides or dimension portals move.
+- Tested on Linux only. Not tried on Windows, Android or with touch; sounds were not listened to.
+  Characters are not animated.
+- Android version code 5180203 (cloud), 5180105 (local package).
+
 ## 0.7 (2026-12-30)
 - Ready-made buildings (Creative): 20 designs from a house and a palace to police, fire station,
   hospital, mall, stadium and a small town. Open with the button in the inventory, the Building

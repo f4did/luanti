@@ -3,7 +3,7 @@
 local storage = core.get_mod_storage()
 local villages = core.deserialize(storage:get_string("villages")) or {}
 local F = core.formspec_escape
-local PER_VILLAGE = 3
+local PER_VILLAGE = 5
 
 function afcraft.add_village(pos)
 	for _, v in ipairs(villages) do
@@ -11,6 +11,13 @@ function afcraft.add_village(pos)
 	end
 	villages[#villages + 1] = vector.new(pos)
 	storage:set_string("villages", core.serialize(villages))
+end
+
+function afcraft.near_village(pos)
+	for _, v in ipairs(villages) do
+		if vector.distance(pos, v) < 40 then return true end
+	end
+	return false
 end
 
 local TRADES = {
@@ -25,6 +32,7 @@ local TRADES = {
 		{"afcraft:fabric_white 3", "afcraft:iron_ingot 1"}, {"afcraft:bread 4", "afcraft:birch_sapling 2"}},
 }
 local JOBS = {"farmer", "mason", "trader"}
+local RESIDENTS = {"farmer", "mason", "trader", "doctor", "officer"}
 local open = {} -- player name -> {job, object}
 
 local function show(name, note)
@@ -124,7 +132,7 @@ core.register_globalstep(function(dt)
 				if job then have[job] = true end
 			end
 			for i = 1, PER_VILLAGE do
-				local job = JOBS[i]
+				local job = RESIDENTS[i]
 				local spot = not have[job] and free_spot(village)
 				if spot then core.add_entity(spot, "afcraft:villager_" .. job, core.pos_to_string(village)) end
 			end

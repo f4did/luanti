@@ -387,6 +387,7 @@ function make.town()
 			{"fire_station", 3, 32}, {"park", 41, 28}, {"hospital", 3, 55}, {"school", 42, 55}, {"library", 58, 32}}) do
 		c:stamp(make[b[1]](), b[2], b[3])
 	end
+	c.village = {37, 1, 40}
 	return c
 end
 
@@ -514,7 +515,7 @@ local function place(name, id, done)
 					meta:set_string("text", s.text); meta:set_string("infotext", s.text)
 				end
 			end
-			if id == "town" then afcraft.add_village(world(37, 1, 40)) end
+			if c.village then afcraft.add_village(world(unpack(c.village))) end
 			if done then done() end
 		end)
 	end)
@@ -633,4 +634,4 @@ core.register_on_leaveplayer(function(player)
 	chosen[name], busy[name] = nil, nil
 end)
 
-afcraft.presets = {list = LIST, place = place, show = show, save = save, design = design, plan = plan} -- also used by tests
+afcraft.presets = {list = LIST, place = place, show = show, save = save, design = design, plan = plan, make = make, canvas = canvas, block = block} -- also used by tests

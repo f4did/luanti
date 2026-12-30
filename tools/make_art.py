@@ -84,8 +84,8 @@ def snd(n,dur,smooth,decay,tone=0,seed=0):
     x*=np.exp(-t*decay); x=(x/np.abs(x).max()*0.7*32767).astype('<i2')
     w=wave.open('/tmp/s.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(44100); w.writeframes(x.tobytes()); w.close()
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i','/tmp/s.wav','-c:a','libvorbis',S+n+'.ogg'],check=True)
-snd('af_stone',.16,4,32,seed=1); snd('af_soil',.18,22,26,seed=2); snd('af_wood',.15,12,30,170,3); snd('af_leaves',.2,2,20,seed=4)
-snd('af_sand',.2,9,20,seed=5); snd('af_glass',.3,2,14,2100,6); snd('af_place',.12,16,40,110,7)
+# block sounds are made by make_sounds.py
+snd('af_place',.12,16,40,110,7)
 # menu art
 M=ROOT+'/games/afcraft/menu/'
 FONT={'A':["01110","10001","11111","10001","10001"],'F':["11111","10000","11110","10000","10000"],'C':["01111","10000","10000","10000","01111"],
