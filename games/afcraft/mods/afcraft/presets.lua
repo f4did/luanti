@@ -516,6 +516,17 @@ local function place(name, id, done)
 				end
 			end
 			if c.village then afcraft.add_village(world(unpack(c.village))) end
+			for _, e in ipairs(c.entities or {}) do
+				local at = world(e[1], e[2], e[3])
+				local taken = false
+				for _, o in ipairs(core.get_objects_inside_radius(at, 1.5)) do
+					local le = o:get_luaentity()
+					if le and le.name == e[4] then taken = true end
+				end
+				local obj = not taken and core.add_entity(vector.offset(at, 0, e[4] == "afcraft:train" and 0 or -0.45, 0), e[4])
+				-- parked facing you; the train along the track
+				if obj then obj:set_yaw(player:get_look_horizontal() + (e[4] == "afcraft:train" and -math.pi / 2 or math.pi)) end
+			end
 			if done then done() end
 		end)
 	end)

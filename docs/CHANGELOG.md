@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9 (2026-12-30)
+- Vehicles: family car, sports car, taxi, police car, jeep, truck, fire truck, bus, racing kart,
+  boat and helicopter. Right-click to get in, sneak to get out, punch an empty one to pick it up.
+- Rails and a train with three wagons that follows bends and slopes and can turn back.
+- Map: saved places, on-screen pointer, travel to a place in Creative; tap it to make it big.
+  The small round minimap is on as well.
+- New places: Railway Loop with Train and Car Park with Vehicles; the station has real rails.
+- Tested on Linux only, with simulated key presses: car driving, wall stop, getting out, train around
+  a loop and back, map, all 48 places. Boat, helicopter, slopes, touch and multiplayer are untested.
+- Android version code 5180204 (cloud), 5180106 (local package).
+
 ## 0.8 (2026-12-30)
 From player feedback:
 - Heavier movement (less floaty), much quieter footsteps, a different sound for stone, wood, soil,

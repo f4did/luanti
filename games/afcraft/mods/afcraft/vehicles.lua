@@ -1,0 +1,372 @@
+-- Cars, a boat, a helicopter, and a train that follows rails.
+local function say(name, text) core.chat_send_player(name, text) end
+local V = {}
+
+---------------------------------------------------------------- riders
+local rider_of = {} -- player name -> vehicle entity
+
+local function mount(self, player, seat)
+	local name = player:get_player_name()
+	if rider_of[name] or self.driver or player:get_attach() then return end
+	self.driver, rider_of[name] = name, self
+	player:set_attach(self.object, "", {x = 0, y = seat, z = 0}, {x = 0, y = 0, z = 0})
+	player:set_eye_offset({x = 0, y = seat - 3, z = 0}, {x = 0, y = 8, z = -10})
+	self.held = true -- ignore the key that was already down
+end
+
+local function dismount(self)
+	local name = self.driver
+	if not name then return end
+	self.driver, rider_of[name] = nil, nil
+	local player = core.get_player_by_name(name)
+	if not player then return end
+	player:set_detach()
+	player:set_eye_offset({x = 0, y = 0, z = 0}, {x = 0, y = 0, z = 0})
+	local pos = self.object:get_pos()
+	if pos then
+		local side = core.yaw_to_dir(self.object:get_yaw() + math.pi / 2)
+		core.after(0.1, function()
+			local p = core.get_player_by_name(name)
+			if p then p:set_pos(vector.new(pos.x + side.x * 1.6, pos.y + 1, pos.z + side.z * 1.6)) end
+		end)
+	end
+end
+core.register_on_leaveplayer(function(p) local v = rider_of[p:get_player_name()]; if v then dismount(v) end end)
+core.register_on_dieplayer(function(p) local v = rider_of[p:get_player_name()]; if v then dismount(v) end end)
+
+-- punching an empty vehicle picks it up
+local function pick_up(self, puncher)
+	if self.driver or not (puncher and puncher:is_player()) then return true end
+	local name = puncher:get_player_name()
+	if core.is_protected(vector.round(self.object:get_pos()), name) then return true end
+	if not core.is_creative_enabled(name) then
+		local left = puncher:get_inventory():add_item("main", "afcraft:" .. self.kind)
+		if not left:is_empty() then say(name, "Your inventory is full.") return true end
+	end
+	if self.cars then for _, o in ipairs(self.cars) do o:remove() end end
+	self.object:remove()
+	return true
+end
+
+local function vehicle_item(kind, label, recipe, on_rail)
+	core.register_craftitem("afcraft:" .. kind, {description = label .. "\nPlace it, then right-click to get in.",
+		af_cat = "item", inventory_image = "af_icon_" .. kind .. ".png", stack_max = 1,
+		on_place = function(stack, placer, pointed)
+			if pointed.type ~= "node" then return stack end
+			local name = placer:get_player_name()
+			local pos = on_rail and vector.new(pointed.under) or vector.new(pointed.above)
+			if core.is_protected(pos, name) then return stack end
+			if on_rail and core.get_node(pos).name ~= "afcraft:rail" then say(name, "Place the train on a rail.") return stack end
+			if not on_rail then pos.y = pos.y - 0.45 end
+			local obj = core.add_entity(pos, "afcraft:" .. kind)
+			if obj then
+				obj:set_yaw(math.floor(placer:get_look_horizontal() / (math.pi / 2) + 0.5) * math.pi / 2)
+				if not core.is_creative_enabled(name) then stack:take_item() end
+			end
+			return stack
+		end})
+	if recipe then core.register_craft({output = "afcraft:" .. kind, recipe = recipe}) end
+end
+
+---------------------------------------------------------------- road, water and air
+local I, G, W = "afcraft:iron_ingot", "afcraft:glass", "group:planks"
+local function road(dye)
+	return {{"", G, ""}, {I, "afcraft:dye_" .. dye, I}, {"afcraft:coal", I, "afcraft:coal"}}
+end
+local FLEET = {
+	-- kind, label, top speed, pick-up, turning, half width, height, recipe
+	{"sedan", "Family Car", 11, 6, 2.2, 0.75, 1.3, road("blue")},
+	{"sports_car", "Sports Car", 19, 11, 2.6, 0.75, 1.0, road("red")},
+	{"taxi", "Taxi", 12, 6, 2.2, 0.75, 1.4, road("yellow")},
+	{"police_car", "Police Car", 16, 9, 2.4, 0.75, 1.4, road("white")},
+	{"jeep", "Jeep", 10, 6, 2.0, 0.75, 1.5, road("green")},
+	{"truck", "Truck", 8, 3, 1.5, 0.8, 1.7, road("orange")},
+	{"fire_truck", "Fire Truck", 9, 4, 1.5, 0.8, 1.8, {{I, "afcraft:dye_red", I}, {I, I, I}, {"afcraft:coal", "", "afcraft:coal"}}},
+	{"bus", "Bus", 8, 3, 1.3, 0.8, 1.9, {{I, G, I}, {I, "afcraft:dye_cyan", I}, {"afcraft:coal", I, "afcraft:coal"}}},
+	{"kart", "Racing Kart", 14, 12, 3.2, 0.5, 0.8, road("purple")},
+	{"boat", "Boat", 9, 4, 1.8, 0.7, 0.6, {{W, "", W}, {W, W, W}}, water = true},
+	{"helicopter", "Helicopter", 14, 6, 2.0, 0.75, 1.8, {{I, I, I}, {"", I, G}, {I, I, I}}, air = true},
+}
+
+local function in_water(pos) return core.get_item_group(core.get_node(pos).name, "water") > 0 end
+
+for _, v in ipairs(FLEET) do
+	local kind, label, top, pickup, turn = v[1], v[2], v[3], v[4], v[5]
+	V[kind] = v
+	local box = {-v[6], 0, -v[6], v[6], v[7], v[6]}
+	core.register_entity("afcraft:" .. kind, {
+		initial_properties = {visual = "mesh", mesh = "af_" .. kind .. ".obj", textures = {"af_palette.png"},
+			visual_size = {x = 1, y = 1}, physical = true, collide_with_objects = true, collisionbox = box,
+			selectionbox = box, stepheight = (v.water or v.air) and 0.3 or 1.1, static_save = true, backface_culling = false},
+		on_activate = function(self)
+			self.kind, self.speed = kind, 0
+			self.object:set_armor_groups({immortal = 1})
+		end,
+		get_staticdata = function() return "parked" end,
+		on_rightclick = function(self, clicker)
+			if not (clicker and clicker:is_player()) then return end
+			if self.driver == clicker:get_player_name() then dismount(self) else mount(self, clicker, 3) end
+		end,
+		on_punch = function(self, puncher) return pick_up(self, puncher) end,
+		on_step = function(self, dt, moveresult)
+			local obj = self.object
+			local pos = obj:get_pos()
+			local player = self.driver and core.get_player_by_name(self.driver)
+			local c = player and player:get_player_control() or {}
+			local ground = moveresult and moveresult.touching_ground
+			if c.sneak and not self.held and (not v.air or ground) then dismount(self) player, c = nil, {} end
+			if not (c.sneak or c.jump) then self.held = false end
+			local wet = in_water(vector.offset(pos, 0, 0.1, 0))
+			-- speed
+			local limit = top
+			if v.water and not wet and not in_water(vector.offset(pos, 0, -0.4, 0)) then limit = 1 end
+			if not v.water and not v.air and wet then limit = 2 end
+			local s = self.speed
+			if c.up then s = s + pickup * dt
+			elseif c.down then s = s - pickup * 1.6 * dt
+			else s = s - s * math.min(1, dt * 1.5) end
+			s = math.max(-limit * 0.4, math.min(limit, s))
+			-- walls stop the vehicle
+			if moveresult and moveresult.collides then
+				for _, hit in ipairs(moveresult.collisions) do
+					if hit.axis ~= "y" and hit.type == "node" then
+						local now = obj:get_velocity()
+						if math.abs(now.x) + math.abs(now.z) < math.abs(s) * 0.3 then s = 0 end
+					end
+				end
+			end
+			self.speed = s
+			local yaw = obj:get_yaw()
+			local steer = (c.left and 1 or 0) - (c.right and 1 or 0)
+			if steer ~= 0 then
+				local grip = (v.air or v.water) and 1 or math.max(-1, math.min(1, s / 4))
+				yaw = yaw + steer * turn * grip * dt
+				obj:set_yaw(yaw)
+				if player then player:set_look_horizontal(player:get_look_horizontal() + steer * turn * grip * dt) end
+			end
+			local dir = core.yaw_to_dir(yaw)
+			local vy = obj:get_velocity().y
+			local ay = -12
+			if v.air and player then
+				ay = 0
+				vy = c.jump and 5 or (c.sneak and not self.held and -5 or 0)
+			elseif v.water and wet then
+				ay, vy = 0, 1.2
+			elseif v.water and in_water(vector.offset(pos, 0, -0.15, 0)) then
+				ay, vy = 0, 0
+			end
+			obj:set_acceleration({x = 0, y = ay, z = 0})
+			obj:set_velocity({x = dir.x * s, y = math.max(vy, -20), z = dir.z * s})
+		end,
+	})
+	vehicle_item(kind, label, v[8])
+end
+
+---------------------------------------------------------------- the train
+core.register_node("afcraft:rail", {description = "Rail", af_cat = "build", drawtype = "raillike",
+	tiles = {"af_rail.png", "af_rail_curve.png", "af_rail_t.png", "af_rail_x.png"}, inventory_image = "af_rail.png",
+	wield_image = "af_rail.png", paramtype = "light", sunlight_propagates = true, walkable = false, use_texture_alpha = "clip",
+	selection_box = {type = "fixed", fixed = {-0.5, -0.5, -0.5, 0.5, -0.4, 0.5}},
+	groups = {cracky = 3, attached_node = 1, connect_to_raillike = core.raillike_group("afrail")}, sounds = afcraft.sounds.metal})
+core.register_craft({output = "afcraft:rail 16", recipe = {{I, "", I}, {I, "afcraft:stick", I}, {I, "", I}}})
+
+local WAGONS, GAP, TOP = 3, 1.75, 12
+local function is_rail(p) return core.get_node(p).name == "afcraft:rail" end
+
+-- the next rail cell: straight on, then right, then left, level, up or down
+local function next_cell(cell, dir)
+	for _, d in ipairs({dir, vector.new(dir.z, 0, -dir.x), vector.new(-dir.z, 0, dir.x)}) do
+		for _, dy in ipairs({0, 1, -1}) do
+			local n = vector.new(cell.x + d.x, cell.y + dy, cell.z + d.z)
+			if is_rail(n) then return n, d end
+		end
+	end
+end
+
+-- where the train is, t of the way from one cell to the next
+local function point(e) return vector.add(e.cell, vector.multiply(vector.subtract(e.to or e.cell, e.cell), e.t)) end
+
+-- the history entry the given distance behind the engine
+local function behind(self, dist)
+	local last, walked, prev = self.trail[1], 0, point(self)
+	for _, e in ipairs(self.trail) do
+		local p = point(e)
+		walked = walked + vector.distance(prev, p)
+		prev, last = p, e
+		if walked >= dist then break end
+	end
+	return last
+end
+
+local function face(obj, from, to)
+	if from and to and (from.x ~= to.x or from.z ~= to.z) then obj:set_yaw(core.dir_to_yaw(vector.subtract(to, from))) end
+end
+
+-- swap ends, so a train at the end of the line can drive back
+local function reverse(self)
+	if not (self.to and self.trail and #self.trail > 1) then
+		self.dir = vector.multiply(self.dir, -1)
+		self.to, self.t, self.trail = nil, 0, {}
+		return
+	end
+	local path = {{cell = self.cell, to = self.to, t = self.t}}
+	local length, walked, prev = WAGONS * GAP, 0, point(self)
+	for _, e in ipairs(self.trail) do
+		local p = point(e)
+		walked = walked + vector.distance(prev, p)
+		prev = p
+		path[#path + 1] = e
+		if walked >= length then break end
+	end
+	local flipped = {}
+	for i = #path, 1, -1 do
+		local e = path[i]
+		if e.to then flipped[#flipped + 1] = {cell = e.to, to = e.cell, t = 1 - e.t} end
+	end
+	local head = table.remove(flipped, 1)
+	if not head then return end
+	self.cell, self.to, self.t = head.cell, head.to, head.t
+	self.dir = vector.new(self.to.x - self.cell.x, 0, self.to.z - self.cell.z)
+	self.trail = flipped
+end
+
+local function drive(self, dt)
+	local left = self.speed * dt
+	while left > 0 do
+		if not self.to then
+			local n, d = next_cell(self.cell, self.dir)
+			if not n then self.speed = 0 return end
+			self.to, self.dir, self.t = n, d, 0
+		end
+		local step = math.min(left, 1 - self.t)
+		self.t, left = self.t + step, left - step
+		if self.t >= 1 then self.cell, self.to, self.t = self.to, nil, 0 end
+		local newest = self.trail[1]
+		if not newest or vector.distance(point(newest), point(self)) >= 0.2 then
+			table.insert(self.trail, 1, {cell = self.cell, to = self.to, t = self.t})
+			self.trail[60] = nil
+		end
+	end
+end
+
+core.register_entity("afcraft:wagon", {
+	initial_properties = {visual = "mesh", mesh = "af_wagon.obj", textures = {"af_palette.png"}, visual_size = {x = 1, y = 1},
+		physical = false, collisionbox = {-0.5, 0, -0.5, 0.5, 1, 0.5}, selectionbox = {-0.5, 0, -0.5, 0.5, 1, 0.5},
+		static_save = false, backface_culling = false},
+	on_activate = function(self) self.object:set_armor_groups({immortal = 1}) end,
+	on_rightclick = function(self, clicker)
+		if not (clicker and clicker:is_player()) then return end
+		if self.driver == clicker:get_player_name() then dismount(self) else mount(self, clicker, 4) end
+	end,
+	on_punch = function() return true end,
+	on_step = function(self)
+		if not (self.engine and self.engine:get_pos()) then if self.driver then dismount(self) end self.object:remove() return end
+		local player = self.driver and core.get_player_by_name(self.driver)
+		local c = player and player:get_player_control() or {}
+		if c.sneak and not self.held then dismount(self) end
+		if not c.sneak then self.held = false end
+	end,
+})
+
+core.register_entity("afcraft:train", {
+	initial_properties = {visual = "mesh", mesh = "af_locomotive.obj", textures = {"af_palette.png"}, visual_size = {x = 1, y = 1},
+		physical = false, collisionbox = {-0.55, 0, -0.55, 0.55, 1.6, 0.55}, selectionbox = {-0.55, 0, -0.55, 0.55, 1.6, 0.55},
+		static_save = true, backface_culling = false},
+	on_activate = function(self, staticdata)
+		self.kind, self.speed, self.t, self.trail, self.cars = "train", 0, 0, {}, {}
+		self.object:set_armor_groups({immortal = 1})
+		local saved = core.deserialize(staticdata or "", true)
+		if saved then self.cell, self.dir = vector.new(saved.cell), vector.new(saved.dir) end
+	end,
+	get_staticdata = function(self) return self.cell and core.serialize({cell = self.cell, dir = self.dir}) or "" end,
+	on_rightclick = function(self, clicker)
+		if not (clicker and clicker:is_player()) then return end
+		if self.driver == clicker:get_player_name() then dismount(self) else
+			mount(self, clicker, 6)
+			say(clicker:get_player_name(), "Forward: faster. Back: slower, or turn around when stopped. Sneak: get off.")
+		end
+	end,
+	on_punch = function(self, puncher) return pick_up(self, puncher) end,
+	on_step = function(self, dt)
+		local obj = self.object
+		if not self.cell then
+			self.cell = vector.round(obj:get_pos())
+			self.dir = vector.round(core.yaw_to_dir(obj:get_yaw()))
+			if not next_cell(self.cell, self.dir) then self.dir = vector.multiply(self.dir, -1) end
+		end
+		if #self.cars == 0 then
+			for i = 1, WAGONS do
+				local car = core.add_entity(obj:get_pos(), "afcraft:wagon")
+				if car then car:get_luaentity().engine = obj; self.cars[i] = car end
+			end
+		end
+		local player = self.driver and core.get_player_by_name(self.driver)
+		local c = player and player:get_player_control() or {}
+		if c.sneak and not self.held then dismount(self) end
+		if not c.sneak then self.held = false end
+		if c.up then self.speed = math.min(TOP, self.speed + 4 * dt)
+		elseif c.down then
+			if self.speed > 0 then self.speed = math.max(0, self.speed - 8 * dt); self.braked = true
+			elseif not self.braked then reverse(self); self.braked = true end
+		elseif not self.driver then self.speed = math.max(0, self.speed - 2 * dt) end
+		if not c.down then self.braked = false end
+		dt = math.min(dt, 0.2)
+		if self.speed > 0 then drive(self, dt) end
+		local here = point(self)
+		local seen = self.shown or here
+		face(obj, seen, here)
+		obj:set_pos(vector.offset(here, 0, -0.4, 0))
+		self.shown = here
+		for i, car in ipairs(self.cars) do
+			if car:get_pos() then
+				local e = behind(self, i * GAP) or self
+				local p = point(e)
+				face(car, e.cell, e.to)
+				car:set_pos(vector.offset(p, 0, -0.4, 0))
+			end
+		end
+	end,
+})
+vehicle_item("train", "Train", {{I, "", I}, {I, "afcraft:furnace", I}, {I, I, I}}, true)
+
+afcraft.vehicles = {fleet = FLEET, mount = mount, dismount = dismount, reverse = reverse, point = point} -- used by tests
+
+---------------------------------------------------------------- ready-made places
+local P = afcraft.presets
+local function add(id, label, fn)
+	P.make[id] = fn
+	table.insert(P.list, {id, label})
+end
+
+add("rail_loop", "Railway Loop with Train", function()
+	local c = P.canvas(29, 4, 19)
+	c:box(0, 0, 0, 28, 0, 18, "grass_block")
+	c:walls(2, 0, 3, 26, 0, 16, "gravel")
+	c:walls(2, 1, 3, 26, 1, 16, "rail")
+	c:box(9, 1, 0, 19, 1, 1, "polished_slate")
+	for _, x in ipairs({9, 19}) do c:box(x, 2, 0, x, 3, 0, "iron_block"); c:set(x, 4, 0, "lamp") end
+	c.entities = {{14, 1, 3, "afcraft:train"}}
+	return c
+end)
+
+add("car_park", "Car Park with Vehicles", function()
+	local c = P.canvas(25, 5, 17)
+	c:box(0, 0, 0, 24, 0, 16, "concrete_grey")
+	for x = 0, 24, 4 do c:box(x, 0, 9, x, 0, 15, "concrete_white") end
+	c.entities = {}
+	for i, kind in ipairs({"sedan", "sports_car", "taxi", "police_car", "jeep", "kart"}) do
+		c.entities[i] = {(i - 1) * 4 + 2, 1, 12, "afcraft:" .. kind}
+	end
+	for i, kind in ipairs({"truck", "bus", "fire_truck"}) do c.entities[#c.entities + 1] = {i * 6, 1, 5, "afcraft:" .. kind} end
+	return c
+end)
+
+-- the station has real rails now
+local old_station = P.make.station
+P.make.station = function()
+	local c = old_station()
+	c:box(0, 1, 9, 40, 1, 15, "air")
+	c:box(0, 1, 12, 40, 1, 12, "rail")
+	c.entities = {{20, 1, 12, "afcraft:train"}}
+	return c
+end
