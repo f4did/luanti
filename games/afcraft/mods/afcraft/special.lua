@@ -12,7 +12,7 @@ local function dress(player)
 	local meta = player:get_meta()
 	local g = meta:get_string("afcraft:gender") == "f" and "f" or "m"
 	local coat = meta:get_int("afcraft:coat") == 1 and "_coat" or ""
-	player:set_properties({visual = "mesh", mesh = "af_player_" .. g .. ".obj",
+	player:set_properties({visual = "mesh", mesh = "af_player_" .. g .. ".glb",
 		textures = {"af_player_" .. g .. coat .. ".png"}, visual_size = {x = 10, y = 10}})
 end
 
@@ -382,5 +382,15 @@ core.register_globalstep(function(dt)
 		if spot then core.add_entity(spot, who) end
 	end
 end)
+
+local gait = {}
+core.register_globalstep(function()
+	for _, player in ipairs(core.get_connected_players()) do
+		local name, v = player:get_player_name(), player:get_velocity()
+		gait[name] = gait[name] or {}
+		afcraft.walk(gait[name], player, not player:get_attach() and v.x * v.x + v.z * v.z > 1, 1.6)
+	end
+end)
+core.register_on_leaveplayer(function(player) gait[player:get_player_name()] = nil end)
 
 afcraft.special = {water = water, set_water = set_water, dress = dress, freezing = freezing, warm = warm, stolen = stolen} -- used by tests

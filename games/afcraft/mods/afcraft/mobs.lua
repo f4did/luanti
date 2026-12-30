@@ -1,6 +1,14 @@
 -- Simple creatures. They are not saved to disk; the spawner repopulates around players.
 local mobs = {}
 
+-- swing legs and arms while moving
+function afcraft.walk(state, obj, moving, rate)
+	local want = moving and rate or 0
+	if state.anim == want then return end
+	state.anim = want
+	obj:set_animation({x = 0, y = moving and 1 or 0}, moving and rate or 1, 0.1, true)
+end
+
 local function players_near(pos, r)
 	for _, p in ipairs(core.get_connected_players()) do
 		if vector.distance(p:get_pos(), pos) < r then return p end
@@ -11,7 +19,7 @@ local function register(name, d)
 	local full = "afcraft:" .. name
 	mobs[full] = d
 	core.register_entity(full, {
-		initial_properties = {visual = "mesh", mesh = "af_" .. name .. ".obj", textures = {"af_mob_" .. name .. ".png"},
+		initial_properties = {visual = "mesh", mesh = "af_" .. name .. ".glb", textures = {"af_mob_" .. name .. ".png"},
 			visual_size = {x = 10, y = 10}, collisionbox = d.box, selectionbox = d.box, physical = true,
 			collide_with_objects = true, stepheight = 1.1, hp_max = d.hp, static_save = false,
 			makes_footstep_sound = true, backface_culling = false},
@@ -24,7 +32,7 @@ local function register(name, d)
 			-- animals come as male and female
 			if d.sexed then
 				local male = math.random() < 0.5
-				self.object:set_properties({mesh = "af_" .. name .. (male and "_m" or "") .. ".obj",
+				self.object:set_properties({mesh = "af_" .. name .. (male and "_m" or "") .. ".glb",
 					infotext = (male and "Male " or "Female ") .. name})
 			end
 		end,
@@ -74,6 +82,7 @@ local function register(name, d)
 			local node = core.registered_nodes[core.get_node(pos).name]
 			if node and node.liquidtype ~= "none" then vy = 1.5 end
 			obj:set_velocity({x = dir.x * speed, y = math.max(vy, -8), z = dir.z * speed})
+			afcraft.walk(self, obj, speed > 0.1, math.max(0.8, speed))
 		end,
 		on_punch = function(self, puncher)
 			self.scared = 4

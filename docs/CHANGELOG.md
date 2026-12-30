@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10 (2026-12-30)
+- Electricity: cable, lever, button, pressure plate, night sensor, power lamp, launch pad, alarm;
+  doors open when powered. New place: Smart Home.
+- People and animals swing their legs (and arms) when they walk.
+- Tested on Linux only with simulated input: power circuits, Smart Home, launch pad (about 5 blocks),
+  walking models, helicopter, boat, train up a slope. Alarm sound, touch, multiplayer, Windows and
+  Android are untested.
+- Android version code 5180205 (cloud), 5180107 (local package).
+
 ## 0.9 (2026-12-30)
 - Vehicles: family car, sports car, taxi, police car, jeep, truck, fire truck, bus, racing kart,
   boat and helicopter. Right-click to get in, sneak to get out, punch an empty one to pick it up.
