@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16 (2026-12-31)
+- Sky Islands: floating land high above the world, the same for the same seed, with blossom trees,
+  flowers, crystals and hanging vines. Place a Sky Gate and tap it to go up; tap again to come home.
+  Falling off carries you back.
+- Animal families: feed a male and a female sheep (wheat) or chicken (seeds) and they have a baby
+  that grows up. Fed animals stay and are saved with the world.
+- Checked on Linux. Not tested on a real phone or laptop.
+
 ## 0.15 (2026-12-31)
 - Touch: the up and down buttons sit one above the other, like a lift panel.
 - Jetpack: double tap up or down (Space or Shift on a keyboard) to switch it on, double tap again
