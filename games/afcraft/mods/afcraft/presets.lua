@@ -530,7 +530,8 @@ local function place(name, id, done)
 					local le = o:get_luaentity()
 					if le and le.name == e[4] then taken = true end
 				end
-				local obj = not taken and core.add_entity(vector.offset(at, 0, e[4] == "afcraft:train" and 0 or -0.45, 0), e[4])
+				local data = e[5] == "stay" and ("stay:" .. core.pos_to_string(at) .. "|" .. (e[6] or "")) or nil
+				local obj = not taken and core.add_entity(vector.offset(at, 0, e[4] == "afcraft:train" and 0 or -0.45, 0), e[4], data)
 				-- parked facing you; the train along the track
 				if obj then obj:set_yaw(player:get_look_horizontal() + (e[4] == "afcraft:train" and -math.pi / 2 or math.pi)) end
 			end

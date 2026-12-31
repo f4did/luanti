@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.12 (2026-12-31)
+- Vehicles: a tap or click now sits you in them; they are only picked up with Sneak + hit, or a long
+  press on touch. You can see the rider through the windows. Placed items use long press on touch.
+- Flatter, rounder interface in place of the glossy one; button labels no longer squeezed away.
+- Men and women look clearly different. Police, officer, doctor, nurse, firefighter, teacher, chef,
+  shopkeeper, pet keeper, librarian, banker and others, placed in their own buildings.
+- New three-floor mall with 18 shops. Coins: sell goods, buy pets, books, food, furniture, vehicles.
+- Pets (dog, cat, rabbit, parrot) that follow or wait. "People & Pets" picker to invite anyone.
+- New round corner map with north mark and position, camera views (/view), softer light and shadows.
+- Tested on Linux only. Not tested: Windows or Android hardware, touch input, multiplayer.
+
 ## 0.11 (2026-12-31)
 - Sit on chairs (oak, birch, pine), stools and sofas (12 colours). Sneak or jump to stand.
 - Beds are two blocks long, in five colours. Sleeping at night skips to morning once every player is

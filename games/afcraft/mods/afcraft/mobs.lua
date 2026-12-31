@@ -26,7 +26,14 @@ local function register(name, d)
 			makes_footstep_sound = true, backface_culling = false},
 		on_rightclick = d.rightclick,
 		on_activate = function(self, staticdata)
-			self.home = d.tether and core.string_to_pos(staticdata or "") or nil
+			local data, shop = (staticdata or ""):match("^stay:([^|]*)|?(.*)$")
+			if data then
+				-- someone placed on purpose: saved with the world and never wanders off
+				self.placed, self.home, self.shop = true, core.string_to_pos(data), shop ~= "" and shop or nil
+				self.object:set_properties({static_save = true})
+			else
+				self.home = d.tether and core.string_to_pos(staticdata or "") or nil
+			end
 			self.object:set_armor_groups({fleshy = 100})
 			self.object:set_acceleration({x = 0, y = -9.8, z = 0})
 			self.t, self.turn, self.cool, self.scared = 0, 0, 0, 0
@@ -37,6 +44,11 @@ local function register(name, d)
 					infotext = (male and "Male " or "Female ") .. name})
 			end
 		end,
+		get_staticdata = function(self)
+			if not self.home then return "" end
+			local at = core.pos_to_string(self.home)
+			return self.placed and ("stay:" .. at .. "|" .. (self.shop or "")) or at
+		end,
 		on_step = function(self, dt)
 			self.t = self.t + dt
 			if self.t < 0.25 then return end
@@ -44,7 +56,7 @@ local function register(name, d)
 			self.t = 0
 			local obj = self.object
 			local pos = obj:get_pos()
-			if not players_near(pos, 80) then obj:remove() return end
+			if not self.placed and not players_near(pos, 80) then obj:remove() return end
 			self.turn, self.cool, self.scared = self.turn - step, self.cool - step, self.scared - step
 			local speed = d.speed
 			local target = d.hostile and players_near(pos, 14)
@@ -73,7 +85,7 @@ local function register(name, d)
 				if yaw then self.yaw, speed, chasing = yaw, pace, true end
 			end
 			-- villagers stay near home
-			if self.home and not chasing and self.scared <= 0 and vector.distance(pos, self.home) > d.tether then
+			if self.home and not chasing and self.scared <= 0 and vector.distance(pos, self.home) > (self.placed and 2.5 or d.tether) then
 				self.yaw = core.dir_to_yaw(vector.subtract(self.home, pos))
 				speed = d.speed
 			end
@@ -91,6 +103,12 @@ local function register(name, d)
 			if p then self.yaw = core.dir_to_yaw(vector.subtract(self.object:get_pos(), p)) end
 			core.sound_play("af_" .. d.voice, {object = self.object, gain = 0.7}, true)
 			if d.punched then d.punched(self, puncher) end
+			-- sneak and punch sends away someone you placed
+			if self.placed and d.npc and puncher and puncher:is_player() and puncher:get_player_control().sneak
+					and not core.is_protected(vector.round(self.object:get_pos()), puncher:get_player_name()) then
+				self.object:remove()
+				return true
+			end
 			if d.npc then return true end -- villagers cannot be hurt
 		end,
 		on_death = function(self)
@@ -102,6 +120,7 @@ local function register(name, d)
 end
 
 afcraft.register_mob = register
+afcraft.mob_defs = mobs
 
 register("woolly", {sexed = true, hp = 8, speed = 0.9, voice = "woolly", box = {-0.4, 0, -0.4, 0.4, 0.95, 0.4},
 	drops = {{"afcraft:fabric_white", 1}, {"afcraft:raw_meat 2", 1}}})

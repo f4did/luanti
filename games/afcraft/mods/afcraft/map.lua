@@ -132,11 +132,6 @@ core.register_tool("afcraft:map", {description = "Map\nUse to look around from a
 core.register_craft({output = "afcraft:map", recipe = {{"afcraft:stick", "afcraft:stick"}, {"afcraft:coal", "afcraft:stick"}}})
 core.register_chatcommand("map", {description = "Open the map", func = function(name) open(core.get_player_by_name(name)) return true end})
 
--- the engine's small round map as well (the minimap key shows it)
-core.register_on_joinplayer(function(player)
-	player:hud_set_flags({minimap = true})
-	player:set_minimap_modes({{type = "off"}, {type = "surface", size = 128}, {type = "surface", size = 256}}, 1)
-end)
 core.register_on_leaveplayer(function(player)
 	local name = player:get_player_name()
 	state[name], markers[name] = nil, nil

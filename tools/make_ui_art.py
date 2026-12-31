@@ -22,19 +22,30 @@ def rounded(size, radius, top, bottom, edge, width=2, shine=40, ss=4):
     im.alpha_composite(over)
     return im.resize((size, size), Image.LANCZOS)
 
+def chunky(size, radius, fill, lip, drop=4, edge=None, ss=4):
+    """A flat rounded tile with a darker lip underneath, like a toy button."""
+    w = size * ss
+    im = Image.new('RGBA', (w, w), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, w - 1, w - 1), radius * ss, fill=lip)
+    d.rounded_rectangle((0, 0, w - 1, w - 1 - drop * ss), radius * ss, fill=fill, outline=edge, width=3 * ss if edge else 0)
+    return im.resize((size, size), Image.LANCZOS)
+
 SKINS = {
-    'panel': (48, 14, (24, 32, 58, 232), (12, 16, 32, 240), (110, 132, 220, 150), 2, 26),
-    'btn': (48, 12, (52, 66, 108, 245), (30, 38, 68, 245), (120, 142, 220, 190), 2, 55),
-    'btn_hover': (48, 12, (68, 92, 142, 255), (38, 54, 96, 255), (64, 232, 210, 255), 3, 80),
-    'btn_press': (48, 12, (24, 30, 54, 255), (36, 48, 82, 255), (64, 232, 210, 255), 3, 20),
-    'gold': (48, 12, (255, 204, 78, 255), (233, 128, 30, 255), (255, 232, 160, 255), 2, 130),
-    'gold_hover': (48, 12, (255, 221, 112, 255), (246, 148, 40, 255), (255, 255, 236, 255), 3, 170),
-    'gold_press': (48, 12, (214, 118, 26, 255), (240, 170, 52, 255), (255, 232, 160, 255), 3, 40),
+    'panel': (48, 15, (38, 34, 70, 244), (24, 20, 48, 244), 3),
+    'card': (48, 15, (58, 52, 100, 255), (58, 52, 100, 255), 0),
+    'btn': (48, 15, (98, 88, 170, 255), (64, 54, 124, 255), 4),
+    'btn_hover': (48, 15, (120, 108, 200, 255), (64, 54, 124, 255), 4),
+    'btn_press': (48, 15, (84, 74, 150, 255), (64, 54, 124, 255), 1),
+    'gold': (48, 15, (255, 190, 62, 255), (214, 126, 30, 255), 5),
+    'gold_hover': (48, 15, (255, 208, 96, 255), (214, 126, 30, 255), 5),
+    'gold_press': (48, 15, (240, 172, 48, 255), (214, 126, 30, 255), 2),
+    'blue': (48, 15, (86, 184, 240, 255), (48, 130, 190, 255), 4),
+    'pink': (48, 15, (250, 126, 170, 255), (196, 76, 122, 255), 4),
+    'mint': (48, 15, (84, 208, 164, 255), (44, 150, 116, 255), 4),
 }
 for n, a in SKINS.items():
-    rounded(*a).save(M + n + '.png')
-    if n in ('panel', 'btn', 'btn_hover', 'btn_press', 'gold'):
-        rounded(*a).save(T + 'af_' + n + '.png')
+    chunky(*a).save(M + n + '.png')
+    chunky(*a).save(T + 'af_' + n + '.png')
 
 # ---------------------------------------------------------------- icons
 def icon(name, draw, out=M, size=32):
@@ -243,26 +254,26 @@ for box in ((14, 6, 16, 11), (14, 19, 16, 24), (6, 14, 11, 16), (19, 14, 24, 16)
 d.rectangle((15, 15, 15, 15), fill=(90, 232, 226, 255))
 im.save(T + 'crosshair.png')
 
-cell = rounded(48, 9, (20, 26, 48, 175), (10, 14, 28, 190), (130, 150, 220, 120), 2, 30)
+cell = chunky(48, 13, (48, 42, 86, 205), (34, 28, 64, 205), 3)
 bar = Image.new('RGBA', (8 * 48 + 8, 56), (0, 0, 0, 0))
-ImageDraw.Draw(bar).rounded_rectangle((0, 0, bar.width - 1, 55), 12, fill=(8, 10, 22, 150))
+ImageDraw.Draw(bar).rounded_rectangle((0, 0, bar.width - 1, 55), 18, fill=(20, 16, 40, 150))
 for i in range(8): bar.alpha_composite(cell, (4 + i * 48, 4))
 bar.save(T + 'af_hotbar.png')
-rounded(64, 12, (90, 232, 226, 60), (90, 232, 226, 20), (90, 240, 224, 255), 5, 0).save(T + 'af_hotbar_selected.png')
+chunky(64, 18, (255, 190, 62, 60), (255, 190, 62, 0), 0, (255, 205, 90, 255)).save(T + 'af_hotbar_selected.png')
 
 # ---------------------------------------------------------------- character portraits
 # A front view drawn from the real model and skin, for the character chooser.
-def portrait(g):
+def portrait(model, tex, name):
     base = ROOT + '/games/afcraft/mods/afcraft/'
-    skin = Image.open(base + 'textures/af_player_%s.png' % g).convert('RGBA')
+    skin = Image.open(base + 'textures/' + tex).convert('RGBA')
     v, vt, faces = [], [], []
-    for line in open(base + 'models/af_player_%s.obj' % g):
+    for line in open(base + 'models/' + model):
         p = line.split()
         if not p: continue
         if p[0] == 'v': v.append(tuple(map(float, p[1:4])))
         elif p[0] == 'vt': vt.append(tuple(map(float, p[1:3])))
         elif p[0] == 'f': faces.append([tuple(int(i) - 1 for i in c.split('/')[:2]) for c in p[1:]])
-    S = 200
+    S = 180
     out = Image.new('RGBA', (240, 400), (0, 0, 0, 0))
     front = [f for f in faces if len({round(v[i][2], 4) for i, _ in f}) == 1]
     for f in sorted(front, key=lambda f: v[f[0][0]][2]):  # nearest (largest z) last
@@ -273,6 +284,28 @@ def portrait(g):
         box = (int(round(min(u))), int(round(min(w))), int(round(max(u))), int(round(max(w))))
         size = (max(1, round((x1 - x0) * S)), max(1, round((y1 - y0) * S)))
         part = skin.crop(box).resize(size, Image.NEAREST)
-        out.alpha_composite(part, (round(120 + x0 * S), round(390 - y1 * S)))
-    out.save(T + 'af_portrait_%s.png' % g)
-for g in 'mf': portrait(g)
+        out.alpha_composite(part, (round(120 + x0 * S), round(392 - y1 * S)))
+    out.save(T + 'af_portrait_%s.png' % name)
+for g in 'mf': portrait('af_player_%s.obj' % g, 'af_player_%s.png' % g, g)
+import glob
+for path in glob.glob(ROOT + '/games/afcraft/mods/afcraft/models/af_villager_*.obj'):
+    job = os.path.basename(path)[len('af_villager_'):-4]
+    portrait('af_villager_%s.obj' % job, 'af_mob_villager_%s.png' % job, job)
+
+# ---------------------------------------------------------------- books and pets
+for n, col in (('builder', (232, 150, 50)), ('farming', (92, 170, 80)), ('wires', (70, 150, 220)), ('travel', (170, 100, 200)), ('story', (224, 80, 110))):
+    pixel('af_book_' + n, ['..oooooooo......', '.oxxxxxxxxo.....', '.oxdxxxxxxo.....', '.oxdxwwwwxo.....', '.oxdxwwwwxo.....', '.oxdxxxxxxo.....',
+                           '.oxdxxwwxxo.....', '.oxdxxxxxxo.....', '.oxdxxxxxxo.....', '.oxdxxxxxxo.....', '.oxxxxxxxxo.....', '.opppppppppo....', '..oooooooooo....'],
+          {'o': (40, 28, 50, 255), 'x': col + (255,), 'd': tuple(int(v * .7) for v in col) + (255,), 'w': (255, 244, 214, 255), 'p': (246, 240, 224, 255)}, 1)
+def face(n, fur, ears, extra):
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(im); ears(d); d.rounded_rectangle((2, 4, 13, 14), 4, fill=fur)
+    for x in (4, 10): d.rectangle((x, 8, x + 1, 9), fill=(34, 26, 40, 255)); d.point((x, 8), fill=(255, 255, 255, 255))
+    extra(d); im.resize((32, 32), Image.NEAREST).save(T + 'af_icon_' + n + '.png')
+face('dog', (210, 156, 96, 255), lambda d: (d.rectangle((0, 4, 3, 11), fill=(128, 82, 50, 255)), d.rectangle((12, 4, 15, 11), fill=(128, 82, 50, 255))),
+     lambda d: (d.rectangle((6, 10, 9, 13), fill=(244, 228, 200, 255)), d.rectangle((7, 10, 8, 11), fill=(40, 30, 30, 255)), d.point((8, 13), fill=(232, 100, 116, 255))))
+face('cat', (164, 164, 178, 255), lambda d: (d.polygon([(2, 7), (2, 1), (7, 5)], fill=(150, 150, 166, 255)), d.polygon([(13, 7), (13, 1), (8, 5)], fill=(150, 150, 166, 255))),
+     lambda d: (d.rectangle((7, 11, 8, 11), fill=(240, 130, 160, 255)), d.line((0, 11, 4, 11), fill=(255, 255, 255, 255)), d.line((11, 11, 15, 11), fill=(255, 255, 255, 255))))
+face('rabbit', (244, 240, 238, 255), lambda d: (d.rectangle((4, 0, 6, 7), fill=(244, 240, 238, 255)), d.rectangle((9, 0, 11, 7), fill=(244, 240, 238, 255)), d.line((5, 1, 5, 5), fill=(240, 160, 176, 255)), d.line((10, 1, 10, 5), fill=(240, 160, 176, 255))),
+     lambda d: d.rectangle((7, 11, 8, 11), fill=(240, 130, 160, 255)))
+face('parrot', (214, 62, 56, 255), lambda d: (d.polygon([(6, 5), (8, 0), (11, 5)], fill=(70, 190, 100, 255))),
+     lambda d: (d.polygon([(6, 10), (10, 10), (8, 14)], fill=(250, 190, 50, 255))))

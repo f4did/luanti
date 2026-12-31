@@ -79,11 +79,11 @@ edit("android/settings.gradle", ('"Luanti"', '"AFCRAFT"'))
 edit("android/app/build.gradle", ("luanti.mo", "afcraft.mo"), ("luanti.po", "afcraft.po"), required=False)
 edit("android/app/build.gradle",
      ("versionCode versionMajor * 1000000 + versionMinor * 10000 + versionPatch * 100 + versionBuild",
-      "versionCode 5180206"))
+      "versionCode 5180207"))
 edit("android/app/src/main/java/org/afcraft/game/GameActivity.java",
      ('"/libluanti.so"', '"/libafcraft.so"'), ('"luanti"', '"afcraft"'))
 edit("android/app/build.gradle",
-     ('versionName "${versionMajor}.${versionMinor}.${versionPatch}"', 'versionName "0.11"'),
+     ('versionName "${versionMajor}.${versionMinor}.${versionPatch}"', 'versionName "0.12"'),
      ('from "${projRoot}/textures/base/pack" into "${assetsFolder}/textures/base/pack"\n\t\t}',
       'from "${projRoot}/textures/base/pack" into "${assetsFolder}/textures/base/pack"\n\t\t}\n'
       '\t\tcopy {\n\t\t\tfrom "${projRoot}/games/afcraft" into "${assetsFolder}/games/afcraft"\n\t\t}'))

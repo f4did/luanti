@@ -4,12 +4,12 @@ from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/games/afcraft/mods/afcraft/'
 T, M = ROOT + 'textures/', ROOT + 'models/'
 COL = {'red': (196,48,44), 'blue': (44,92,188), 'yellow': (236,192,40), 'green': (66,140,60), 'white': (232,234,236),
-       'black': (34,36,42), 'grey': (128,134,144), 'glass': (150,206,232), 'orange': (226,120,34), 'purple': (128,70,168),
+       'black': (34,36,42), 'grey': (128,134,144), 'glass': (150,206,232,120), 'orange': (226,120,34), 'purple': (128,70,168),
        'brown': (132,92,54), 'lamp': (255,240,170), 'olive': (108,112,62), 'silver': (188,194,204), 'cyan': (40,170,180), 'pink': (222,100,156)}
 NAMES = list(COL)
 pal = Image.new('RGBA', (64, 64))
 for i, n in enumerate(NAMES):
-    ImageDraw.Draw(pal).rectangle(((i%4)*16, (i//4)*16, (i%4)*16+15, (i//4)*16+15), fill=COL[n]+(255,))
+    ImageDraw.Draw(pal).rectangle(((i%4)*16, (i//4)*16, (i%4)*16+15, (i//4)*16+15), fill=(COL[n]+(255,))[:4])
 pal.save(T + 'af_palette.png')
 
 def model(name, boxes):  # boxes in blocks, front = +z; written in tenths of a block
@@ -110,7 +110,7 @@ with open(ROOT + 'map_colors.lua', 'w') as f:
 # inventory icons: a small side view of each vehicle
 def icon(name, body, kind='car'):
     im = Image.new('RGBA', (16,16), (0,0,0,0)); d = ImageDraw.Draw(im)
-    c, k, g = COL[body]+(255,), COL['black']+(255,), COL['glass']+(255,)
+    c, k, g = COL[body]+(255,), COL['black']+(255,), COL['glass'][:3]+(255,)
     def wheel(x, y=12): d.ellipse((x-2, y-2, x+2, y+2), fill=k); d.point((x,y), fill=COL['silver']+(255,))
     if kind == 'boat':
         d.polygon([(1,8),(15,8),(12,13),(3,13)], fill=c); d.line((8,2,8,8), fill=k); d.polygon([(9,2),(13,7),(9,7)], fill=COL['white']+(255,))

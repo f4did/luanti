@@ -1,8 +1,10 @@
 # Turns the box characters (.obj) into animated .glb files: legs and arms swing when walking.
 import os, json, struct, math
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/games/afcraft/mods/afcraft/models/'
-PEOPLE = ['player_m', 'player_f', 'villager_farmer', 'villager_mason', 'villager_trader', 'villager_doctor', 'villager_officer', 'thief', 'watcher']
-ANIMALS = ['woolly', 'woolly_m', 'clucker', 'clucker_m', 'gloom', 'zib']
+PEOPLE = ['player_m', 'player_f', 'villager_farmer', 'villager_mason', 'villager_trader', 'villager_doctor', 'villager_officer', 'villager_police', 'villager_policewoman', 'villager_firefighter', 'villager_nurse',
+          'villager_teacher', 'villager_chef', 'villager_shopkeeper', 'villager_librarian', 'villager_banker', 'villager_petkeeper', 'villager_man',
+          'villager_woman', 'thief', 'watcher']
+ANIMALS = ['woolly', 'woolly_m', 'clucker', 'clucker_m', 'gloom', 'zib', 'dog', 'cat', 'rabbit', 'parrot']
 
 def boxes(path):
     V, VT, F = [], [], []

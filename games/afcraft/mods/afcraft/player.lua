@@ -87,7 +87,8 @@ local function refresh(player)
 	if st.tab == "craft" then
 		fs[#fs + 1] = "label[0.8,1.6;Crafting]list[current_player;craft;0.8,2;3,3;]label[4.9,3.8;=>]" ..
 			"list[current_player;craftpreview;5.8,3.25;1,1;]list[current_player;main;0.5,6.5;8,4;]" ..
-			"listring[current_player;main]listring[current_player;craft]"
+			"listring[current_player;main]listring[current_player;craft]" ..
+			"button[7.6,2;2.7,0.8;people;People & Pets]button[7.6,2.95;2.7,0.8;views;Views]button[7.6,3.9;2.7,0.8;map;Map]"
 	elseif st.tab == "recipes" then
 		local items = matches("all", st.query, true)
 		local rows = st.recipe and 3 or 7
@@ -103,7 +104,12 @@ local function refresh(player)
 		search_bar(fs, st, 1.3, pages)
 		for _, s in ipairs(grid_fs) do fs[#fs + 1] = s end
 		fs[#fs + 1] = "list[current_player;main;0.5,9;8,2;]"
-		if creative then fs[#fs + 1] = "button[0.5,11.3;6,0.6;buildings;Ready-made buildings]button[6.8,11.3;3.45,0.6;map;Map]" end
+		if creative then
+			fs[#fs + 1] = "button[0.5,11.3;3.7,0.6;buildings;Ready-made buildings]button[4.25,11.3;2.6,0.6;people;People & Pets]" ..
+				"button[6.9,11.3;1.6,0.6;views;Views]button[8.55,11.3;1.7,0.6;map;Map]"
+		else
+			fs[#fs + 1] = "button[0.5,11.3;5,0.6;people;People & Pets]button[5.55,11.3;2.3,0.6;views;Views]button[7.9,11.3;2.35,0.6;map;Map]"
+		end
 	end
 	player:set_inventory_formspec(table.concat(fs))
 end
@@ -143,7 +149,7 @@ core.register_on_joinplayer(function(player)
 	player:hud_set_hotbar_image("af_hotbar.png")
 	player:hud_set_hotbar_selected_image("af_hotbar_selected.png")
 	player:set_formspec_prepend("bgcolor[#00000000]background9[0,0;1,1;af_panel.png;true;15]" ..
-		"style_type[button;bgimg=af_btn.png;bgimg_hovered=af_btn_hover.png;bgimg_pressed=af_btn_press.png;bgimg_middle=15;border=false]" ..
+		"style_type[button;bgimg=af_btn.png;bgimg_hovered=af_btn_hover.png;bgimg_pressed=af_btn_press.png;bgimg_middle=15;border=false;padding=-11]" ..
 		"listcolors[#232c4a;#3d5a86;#6478b4;#141a30;#ffffff]")
 	if creative then
 		local privs = core.get_player_privs(name)
@@ -172,6 +178,8 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	local redraw = false
 	if fields.q then st.query = fields.q:lower():sub(1, 40) end
 	if fields.map then afcraft.map.open(player) return true end
+	if fields.people then afcraft.people.show(name) return true end
+	if fields.views then afcraft.hud.show_views(name) return true end
 	if fields.buildings and creative then afcraft.presets.show(name) return true end
 	if fields.find or fields.key_enter_field == "q" then st.page, redraw = 1, true end
 	if fields.prev then st.page, redraw = st.page - 1, true end

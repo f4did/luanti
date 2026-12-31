@@ -4,13 +4,18 @@ local V = {}
 
 ---------------------------------------------------------------- riders
 local rider_of = {} -- player name -> vehicle entity
-
+-- the character sits with its legs forward; this puts its hips on the seat (tenths of a block)
+local SEAT = -1
+-- under a roof the rider sits lower, so the head stays inside (resizing the player hides them)
+local LOW = {sedan = -6, taxi = -6, police_car = -6, sports_car = -8, bus = -1, truck = -2, fire_truck = -2, helicopter = -4, train = -3}
 local function mount(self, player, seat)
 	local name = player:get_player_name()
 	if rider_of[name] or self.driver or player:get_attach() then return end
 	self.driver, rider_of[name] = name, self
+	seat = LOW[self.kind] or seat
 	player:set_attach(self.object, "", {x = 0, y = seat, z = 0}, {x = 0, y = 0, z = 0})
-	player:set_eye_offset({x = 0, y = seat - 3, z = 0}, {x = 0, y = 8, z = -10})
+	player:set_animation({x = 1.5, y = 2}, 1, 0)
+	player:set_eye_offset({x = 0, y = seat + 1, z = 0}, {x = 0, y = 8, z = -10})
 	self.held = true -- ignore the key that was already down
 end
 
@@ -21,6 +26,7 @@ local function dismount(self)
 	local player = core.get_player_by_name(name)
 	if not player then return end
 	player:set_detach()
+	player:set_animation({x = 0, y = 0}, 1, 0)
 	player:set_eye_offset({x = 0, y = 0, z = 0}, {x = 0, y = 0, z = 0})
 	local pos = self.object:get_pos()
 	if pos then
@@ -34,9 +40,17 @@ end
 core.register_on_leaveplayer(function(p) local v = rider_of[p:get_player_name()]; if v then dismount(v) end end)
 core.register_on_dieplayer(function(p) local v = rider_of[p:get_player_name()]; if v then dismount(v) end end)
 
--- punching an empty vehicle picks it up
-local function pick_up(self, puncher)
-	if self.driver or not (puncher and puncher:is_player()) then return true end
+-- A quick hit gets you in. To pick an empty vehicle up, long press on a phone, or hold
+-- Shift and hit it with a keyboard: a stray tap must never make it vanish.
+local function pick_up(self, puncher, seat)
+	if not (puncher and puncher:is_player()) then return true end
+	local info = core.get_player_window_information and core.get_player_window_information(puncher:get_player_name())
+	local long_press = info and info.touch_controls and not core.registered_tools[puncher:get_wielded_item():get_name()]
+	if not (long_press or puncher:get_player_control().sneak) then
+		mount(self, puncher, seat or SEAT)
+		return true
+	end
+	if self.driver then return true end
 	local name = puncher:get_player_name()
 	if core.is_protected(vector.round(self.object:get_pos()), name) then return true end
 	if not core.is_creative_enabled(name) then
@@ -97,7 +111,7 @@ for _, v in ipairs(FLEET) do
 	core.register_entity("afcraft:" .. kind, {
 		initial_properties = {visual = "mesh", mesh = "af_" .. kind .. ".obj", textures = {"af_palette.png"},
 			visual_size = {x = 1, y = 1}, physical = true, collide_with_objects = true, collisionbox = box,
-			selectionbox = box, stepheight = (v.water or v.air) and 0.3 or 1.1, static_save = true, backface_culling = false},
+			selectionbox = box, use_texture_alpha = true, stepheight = (v.water or v.air) and 0.3 or 1.1, static_save = true, backface_culling = false},
 		on_activate = function(self)
 			self.kind, self.speed = kind, 0
 			self.object:set_armor_groups({immortal = 1})
@@ -105,7 +119,7 @@ for _, v in ipairs(FLEET) do
 		get_staticdata = function() return "parked" end,
 		on_rightclick = function(self, clicker)
 			if not (clicker and clicker:is_player()) then return end
-			if self.driver == clicker:get_player_name() then dismount(self) else mount(self, clicker, 3) end
+			if self.driver == clicker:get_player_name() then dismount(self) else mount(self, clicker, SEAT) end
 		end,
 		on_punch = function(self, puncher) return pick_up(self, puncher) end,
 		on_step = function(self, dt, moveresult)
@@ -256,9 +270,9 @@ core.register_entity("afcraft:wagon", {
 	on_activate = function(self) self.object:set_armor_groups({immortal = 1}) end,
 	on_rightclick = function(self, clicker)
 		if not (clicker and clicker:is_player()) then return end
-		if self.driver == clicker:get_player_name() then dismount(self) else mount(self, clicker, 4) end
+		if self.driver == clicker:get_player_name() then dismount(self) else mount(self, clicker, 0) end
 	end,
-	on_punch = function() return true end,
+	on_punch = function(self, puncher) if puncher and puncher:is_player() then mount(self, puncher, 0) end return true end,
 	on_step = function(self)
 		if not (self.engine and self.engine:get_pos()) then if self.driver then dismount(self) end self.object:remove() return end
 		local player = self.driver and core.get_player_by_name(self.driver)
@@ -282,11 +296,11 @@ core.register_entity("afcraft:train", {
 	on_rightclick = function(self, clicker)
 		if not (clicker and clicker:is_player()) then return end
 		if self.driver == clicker:get_player_name() then dismount(self) else
-			mount(self, clicker, 6)
+			mount(self, clicker, 2)
 			say(clicker:get_player_name(), "Forward: faster. Back: slower, or turn around when stopped. Sneak: get off.")
 		end
 	end,
-	on_punch = function(self, puncher) return pick_up(self, puncher) end,
+	on_punch = function(self, puncher) return pick_up(self, puncher, 2) end,
 	on_step = function(self, dt)
 		local obj = self.object
 		if not self.cell then
@@ -330,6 +344,17 @@ core.register_entity("afcraft:train", {
 vehicle_item("train", "Train", {{I, "", I}, {I, "afcraft:furnace", I}, {I, I, I}}, true)
 
 afcraft.vehicles = {fleet = FLEET, mount = mount, dismount = dismount, reverse = reverse, point = point} -- used by tests
+afcraft.vehicles.riding = function(name) return rider_of[name] end
+
+-- on touch screens a short tap means "use" and a long press means "hit", except with tools
+core.register_on_mods_loaded(function()
+	for name, def in pairs(core.registered_items) do
+		if name == "" or (def.type ~= "tool" and not def.on_use) then
+			core.override_item(name, {touch_interaction = {pointed_object = "long_dig_short_place",
+				pointed_node = "long_dig_short_place", pointed_nothing = "long_dig_short_place"}})
+		end
+	end
+end)
 
 ---------------------------------------------------------------- ready-made places
 local P = afcraft.presets

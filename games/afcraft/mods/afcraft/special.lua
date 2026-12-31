@@ -394,7 +394,7 @@ local gait = {}
 core.register_globalstep(function()
 	for _, player in ipairs(core.get_connected_players()) do
 		local name, v = player:get_player_name(), player:get_velocity()
-		if afcraft.furniture and afcraft.furniture.resting[name] then gait[name] = nil else
+		if (afcraft.furniture and afcraft.furniture.resting[name]) or (afcraft.vehicles and afcraft.vehicles.riding(name)) then gait[name] = nil else
 		gait[name] = gait[name] or {}
 		afcraft.walk(gait[name], player, not player:get_attach() and v.x * v.x + v.z * v.z > 1, 1.6)
 		end

@@ -1,6 +1,18 @@
 -- AFCRAFT start screen and menus
 -- SPDX-License-Identifier: LGPL-2.1-or-later
-local GAME, VERSION = "afcraft", "0.11"
+local GAME, VERSION = "afcraft", "0.12"
+
+-- nicer light and moving leaves, set once; after that the Settings screen is in charge
+if core.settings:get("afcraft_gfx") ~= "1" then
+	core.settings:set("afcraft_gfx", "1")
+	local set = {enable_waving_leaves = "true", enable_waving_plants = "true", smooth_lighting = "true"}
+	if PLATFORM ~= "Android" then
+		set.enable_waving_water, set.enable_bloom, set.enable_dynamic_shadows = "true", "true", "true"
+		set.tone_mapping, set.shadow_map_texture_size, set.shadow_map_max_distance = "true", "1024", "80"
+		set.enable_volumetric_lighting = "true"
+	end
+	for k, v in pairs(set) do core.settings:set(k, v) end
+end
 local ART = core.get_mainmenu_path() .. DIR_DELIM .. "afcraft" .. DIR_DELIM
 local E = core.formspec_escape
 local transfer = dofile(core.get_mainmenu_path() .. DIR_DELIM .. "afcraft_transfer.lua")
@@ -9,7 +21,7 @@ local function art(n) return E(ART .. n .. ".png") end
 
 local function style(selector, skin)
 	local ink = skin == "gold" and "#3a2004" or "#ffffff"
-	return ("style[%s;border=false;bgimg=%s;bgimg_hovered=%s;bgimg_pressed=%s;bgimg_middle=15;textcolor=%s]"):format(
+	return ("style[%s;border=false;bgimg=%s;bgimg_hovered=%s;bgimg_pressed=%s;bgimg_middle=15;padding=-11;textcolor=%s]"):format(
 		selector, art(skin), art(skin .. "_hover"), art(skin .. "_press"), ink)
 end
 
@@ -20,7 +32,7 @@ end
 local function frame(w, h)
 	return { "formspec_version[6]", ("size[%f,%f]"):format(w, h), "bgcolor[#00000000;neither]",
 		"style_type[button;border=false;bgimg=" .. art("btn") .. ";bgimg_hovered=" .. art("btn_hover") ..
-		";bgimg_pressed=" .. art("btn_press") .. ";bgimg_middle=15]",
+		";bgimg_pressed=" .. art("btn_press") .. ";bgimg_middle=15;padding=-11]",
 		animated(0, 0, w, h, "sparks", 20, 120) }
 end
 
