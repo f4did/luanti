@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14 (2026-12-31)
+- Sixteen more ready-made places (77 in all), with people: modern house, log cabin, farmhouse,
+  haveli, dhaba, supermarket, museum, court house, playground, cricket ground, metro station,
+  race track, harbour, pet zoo, camp site, fountain plaza.
+- Accelerator and brake are faint see-through pedals, with no green or red circles; the touch
+  icons over them are softened to match.
+- Checked on Linux, including with the engine's touch controls switched on. Not tested on a real
+  phone or laptop.
+
 ## 0.13 (2026-12-31)
 - People at work: placed staff and visitors walk between desks, counters and seats, work, sit and
   show what they are doing. Visitors leave at night; police, doctors, nurses and firefighters stay.

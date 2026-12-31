@@ -25,14 +25,14 @@ for i in range(9):
     d.rounded_rectangle((172, 16, 212, 64), 10, fill=(255, 195, 72, 255))
     save('wheel_%d' % i, im.rotate((i - 4) * 28, resample=Image.BICUBIC).resize((128, 128), Image.LANCZOS))
 
-for name, col, tall in (('gas', (80, 190, 110), True), ('brake', (226, 84, 90), False)):
+# pedals: just the pedal, pale and see-through, a little stronger while pressed
+for name, tall in (('gas', True), ('brake', False)):
     for on in (False, True):
         im, d = blank(96, 96)
-        c = sh(col, 35) if on else col
-        d.ellipse((2, 2, 94, 94), fill=c + (255 if on else 170,), outline=(255, 255, 255, 255 if on else 150), width=4)
-        box = (34, 14, 62, 82) if tall else (22, 30, 74, 66)
-        d.rounded_rectangle(box, 9, fill=(40, 36, 72, 230))
-        for y in range(box[1] + 8, box[3] - 4, 10): d.line((box[0] + 6, y, box[2] - 6, y), fill=(255, 255, 255, 190), width=3)
+        a = 190 if on else 95
+        box = (34, 10, 62, 86) if tall else (18, 28, 78, 68)
+        d.rounded_rectangle(box, 11, fill=(20, 20, 28, a // 2), outline=(255, 255, 255, a), width=3)
+        for y in range(box[1] + 10, box[3] - 5, 11): d.line((box[0] + 8, y, box[2] - 8, y), fill=(255, 255, 255, a), width=3)
         save('pedal_%s%s' % (name, '_on' if on else ''), im)
 im, d = blank(160, 64); d.rounded_rectangle((0, 0, 159, 63), 24, fill=(36, 32, 66, 215), outline=(255, 195, 72, 255), width=3); save('dash', im)
 
@@ -84,3 +84,11 @@ for i, (n, h) in enumerate((('red', (176, 62, 52)), ('blue', (60, 90, 168)), ('g
         for x in range((y // 5 % 2) * 2, 16, 4): d.line((x, y, x, y + 4), fill=sh(h, -30) + (255,))
     save('roof_' + n, im)
 print('ok')
+
+# our own quiet versions of two of the engine's touch icons, so they do not cover the pedals
+for name, marks in (('jump_btn', ((12, 30),)), ('aux1_btn', ((10, 24), (24, 38)))):
+    im, d = blank(128, 128)
+    for top, bottom in marks:
+        d.line((44, bottom, 64, top), fill=(255, 255, 255, 105), width=6)
+        d.line((64, top, 84, bottom), fill=(255, 255, 255, 105), width=6)
+    im.save(T + name + '.png')
