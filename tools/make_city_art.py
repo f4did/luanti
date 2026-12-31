@@ -85,10 +85,9 @@ for i, (n, h) in enumerate((('red', (176, 62, 52)), ('blue', (60, 90, 168)), ('g
     save('roof_' + n, im)
 print('ok')
 
-# our own quiet versions of two of the engine's touch icons, so they do not cover the pedals
-for name, marks in (('jump_btn', ((12, 30),)), ('aux1_btn', ((10, 24), (24, 38)))):
-    im, d = blank(128, 128)
-    for top, bottom in marks:
-        d.line((44, bottom, 64, top), fill=(255, 255, 255, 105), width=6)
-        d.line((64, top, 84, bottom), fill=(255, 255, 255, 105), width=6)
-    im.save(T + name + '.png')
+# our own quiet version of the engine's brake-position icon, so it does not cover the pedal
+im, d = blank(128, 128)
+for top, bottom in ((10, 24), (24, 38)):
+    d.line((44, bottom, 64, top), fill=(255, 255, 255, 105), width=6)
+    d.line((64, top, 84, bottom), fill=(255, 255, 255, 105), width=6)
+im.save(T + 'aux1_btn.png')

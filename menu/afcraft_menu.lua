@@ -1,6 +1,6 @@
 -- AFCRAFT start screen and menus
 -- SPDX-License-Identifier: LGPL-2.1-or-later
-local GAME, VERSION = "afcraft", "0.14"
+local GAME, VERSION = "afcraft", "0.15"
 
 -- nicer light and moving leaves, set once; after that the Settings screen is in charge
 if core.settings:get("afcraft_gfx") ~= "1" then

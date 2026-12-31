@@ -91,8 +91,8 @@ local function show(name, which)
 	tab[name] = which or tab[name] or "world"
 	local t = tab[name]
 	local fs = {"formspec_version[6]size[12,12]style_type[label;font=bold;font_size=+6]label[0.5,0.65;Settings]style_type[label;font=normal;font_size=+0]"}
-	for i, e in ipairs({{"world", "World"}, {"drive", "Driving"}, {"people", "People"}}) do
-		choice(fs, 0.5 + (i - 1) * 2.6, 1.15, 2.5, "tab_" .. e[1], e[2], t == e[1])
+	for i, e in ipairs({{"world", "World"}, {"drive", "Driving"}, {"people", "People"}, {"graphics", "Graphics"}}) do
+		choice(fs, 0.5 + (i - 1) * 2.8, 1.15, 2.7, "tab_" .. e[1], e[2], t == e[1])
 	end
 	if t == "world" then
 		heading(fs, 2.45, "Time of day")
@@ -112,7 +112,27 @@ local function show(name, which)
 		heading(fs, 8.75, "Rain, snow, petals and leaves")
 		choice(fs, 0.5, 9.05, 3.6, "weather_on", "On", S.weather_on())
 		choice(fs, 4.2, 9.05, 3.6, "weather_off", "Off", not S.weather_on())
-		if not boss(name) then fs[#fs + 1] = "label[0.5,11.3;Only the host can change the world.]" end
+		local W = afcraft.sky
+		for i, e in ipairs({{"storms", "Thunderstorms", W.storms_on()}, {"events", "Night sky shows", W.events_on()}, {"cover", "Winter snow", W.cover_on()}}) do
+			choice(fs, 0.5 + (i - 1) * 3.7, 10.2, 3.6, "flip_" .. e[1], e[2] .. (e[3] and ": on" or ": off"), e[3])
+		end
+		if not boss(name) then fs[#fs + 1] = "label[0.5,11.45;Only the host can change the world.]" end
+	elseif t == "graphics" then
+		local W = afcraft.sky
+		heading(fs, 2.45, "Look")
+		for i, m in ipairs(W.MODES) do
+			choice(fs, 0.5 + ((i - 1) % 2) * 5.55, 2.75 + math.floor((i - 1) / 2) * 0.85, 5.45, "mode_" .. m[1], m[2], W.mode() == m[1])
+		end
+		heading(fs, 4.9, "Or choose your own")
+		for i, o in ipairs(W.OPTIONS) do
+			local on = core.settings:get_bool(o[1])
+			choice(fs, 0.5 + ((i - 1) % 2) * 5.55, 5.2 + math.floor((i - 1) / 2) * 0.85, 5.45, "gfx_" .. i, o[2] .. (on and ": on" or ": off"), on)
+		end
+		heading(fs, 8.15, "How far you can see (blocks)")
+		for i, d in ipairs(W.DISTANCES) do
+			choice(fs, 0.5 + (i - 1) * 2.8, 8.45, 2.7, "far_" .. d, tostring(d), tonumber(core.settings:get("viewing_range")) == d)
+		end
+		fs[#fs + 1] = "label[0.5,9.9;Phone or a warm laptop: use Performance or Classic.]label[0.5,10.4;Leave the world and enter again if a look does not change.]"
 	elseif t == "drive" then
 		local o = afcraft.drive.options(player)
 		heading(fs, 2.45, "Touch buttons while driving (the joystick steers, bottom left)")
@@ -169,6 +189,13 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		elseif what == "fill" and boss(name) and tonumber(value) then
 			local n = afcraft.life.populate(player, math.min(20, tonumber(value)))
 			core.chat_send_player(name, "[World] " .. n .. " visitors arrived.")
+		elseif what == "mode" and boss(name) then changed = afcraft.sky.set_mode(value)
+		elseif what == "gfx" and boss(name) and afcraft.sky.OPTIONS[tonumber(value) or 0] then
+			afcraft.sky.toggle(afcraft.sky.OPTIONS[tonumber(value)][1]) changed = true
+		elseif what == "far" and boss(name) and tonumber(value) then afcraft.sky.distance(tonumber(value)) changed = true
+		elseif what == "flip" and boss(name) then
+			local on = ({storms = afcraft.sky.storms_on, events = afcraft.sky.events_on, cover = afcraft.sky.cover_on})[value]
+			if on then afcraft.sky.set(value, on() and "off" or "on") changed = true end
 		elseif what == "layout" or what == "size" or what == "sens" or what == "side" or what == "dash" then
 			afcraft.drive.set(player, what, value) changed, drive = true, true
 		end

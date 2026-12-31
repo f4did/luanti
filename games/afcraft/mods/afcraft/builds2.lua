@@ -24,7 +24,7 @@ end)
 add("crystal_study", "Crystal Study", function()
 	local c = block({w = 11, d = 11, sh = 5, wall = "nightstone", trim = "polished_slate", window = "glass_purple", label = "Crystal Study"})
 	c:box(4, 1, 5, 6, 1, 7, "polished_marble"); c:set(5, 2, 6, "crystal_block")
-	for x = 1, 9 do c:box(x, 1, 9, x, 3, 9, "bookshelf") end
+	for x = 1, 9 do c:box(x, 1, 9, x, 3, 9, x % 2 == 0 and "polished_basalt" or "glass_purple") end
 	for _, p in ipairs({{2, 3}, {8, 3}, {2, 7}, {8, 7}}) do c:box(p[1], 1, p[2], p[1], 2, p[2], "polished_basalt"); c:set(p[1], 3, p[2], "lamp") end
 	return c
 end)
@@ -81,7 +81,7 @@ add("secret_base", "Secret Base", function()
 	-- hollow trunk: the way in is inside the old tree
 	c:box(8, 1, 3, 10, 2, 5, "oak_log"); c:box(9, 1, 3, 9, 2, 4, "air"); c:box(9, -8, 4, 9, 0, 4, "ladder", 4); c:box(9, -8, 5, 9, -1, 5, "oak_log")
 	c:box(2, -8, 3, 16, -5, 16, "air"); c:box(2, -9, 3, 16, -9, 16, "pine_planks"); c:box(9, -8, 5, 9, -5, 5, "oak_log")
-	c:bed(4, -8, 14); c:bed(5, -8, 14); c:box(13, -8, 14, 15, -8, 14, "chest"); c:box(3, -8, 8, 3, -7, 11, "bookshelf")
+	c:bed(4, -8, 14); c:bed(5, -8, 14); c:box(13, -8, 14, 15, -8, 14, "chest"); c:box(3, -8, 8, 3, -7, 11, "crate")
 	c:box(8, -8, 10, 10, -8, 11, "table")
 	for _, p in ipairs({{4, 5}, {14, 5}, {4, 13}, {14, 13}, {9, 9}}) do c:set(p[1], -5, p[2], "lamp") end
 	return c

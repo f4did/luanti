@@ -73,6 +73,7 @@ local function block(o)
 		for x = 3, x2 - 2, 5 do for z = 4, z2 - 2, 5 do c:set(x, f * sh, z, "lamp") end end
 	end
 	if floors > 1 then
+		c.lift = {x = x2 - 2, z = z2 - 1, floors = floors, sh = sh}
 		for y = 1, (floors - 1) * sh + 1 do c:set(x2 - 1, y, z2 - 1, "ladder", 4) end
 		for f = 1, floors - 1 do c:set(x2 - 2, f * sh + 1, z2 - 1, "air") end
 	end
@@ -86,7 +87,7 @@ local function block(o)
 end
 
 local function desk(c, x, y, z) c:set(x, y, z, "table") end
-local function shelves(c, x1, x2, y, z) c:box(x1, y, z, x2, y + 1, z, "bookshelf") end
+local function shelves(c, x1, x2, y, z) for x = x1, x2 do c:set(x, y, z, "cabinet") end end
 local function chest(c, x, y, z) c:set(x, y, z, "chest") end
 
 ---------------------------------------------------------------- designs
@@ -186,12 +187,14 @@ function make.school()
 	return c
 end
 
-function make.library()
-	local c = block({w = 15, d = 13, floors = 2, wall = "stone_brick", trim = "oak_log", label = "Library", double = true})
+function make.art_studio()
+	local c = block({w = 15, d = 13, floors = 2, wall = "stone_brick", trim = "oak_log", label = "Art Studio", double = true})
+	local cols = {"red", "blue", "green", "yellow", "pink", "purple"}
 	for f = 0, 1 do
 		local y = f * 4 + 1
-		for _, x in ipairs({2, 4, 10}) do c:box(x, y, 4, x, y + 2, 9, "bookshelf") end
-		desk(c, 7, y, 6); desk(c, 7, y, 8)
+		for i = 1, 5 do c:box(i * 2, y + 1, 11, i * 2, y + 2, 11, "concrete_" .. cols[(i + f) % 6 + 1]) end
+		for _, x in ipairs({3, 7, 10}) do desk(c, x, y, 6); c:set(x, y, 5, "stool_pine") end
+		c:set(1, y, 10, "pot_bush")
 	end
 	return c
 end
@@ -391,7 +394,7 @@ function make.town()
 	for i = 0, 74, 4 do c:set(i, 0, 26, "concrete_white"); c:set(i, 0, 51, "concrete_white") end
 	for x = 3, 73, 14 do c:box(x, 1, 29, x, 3, 29, "fence_pine"); c:set(x, 4, 29, "lamp") end
 	for _, b in ipairs({{"house", 3, 6}, {"shop", 18, 8}, {"police", 42, 4}, {"house", 62, 6},
-			{"fire_station", 3, 32}, {"park", 41, 28}, {"hospital", 3, 55}, {"school", 42, 55}, {"library", 58, 32}}) do
+			{"fire_station", 3, 32}, {"park", 41, 28}, {"hospital", 3, 55}, {"school", 42, 55}, {"art_studio", 58, 32}}) do
 		c:stamp(make[b[1]](), b[2], b[3])
 	end
 	c.village = {37, 1, 40}
@@ -401,7 +404,7 @@ end
 local LIST = {
 	{"house", "Small House"}, {"villa", "Villa"}, {"apartments", "Apartment Block"}, {"palace", "Royal Palace"},
 	{"police", "Police Station"}, {"fire_station", "Fire Station"}, {"hospital", "Hospital"}, {"school", "School"},
-	{"library", "Library"}, {"bank", "Bank"}, {"shop", "Corner Shop"}, {"mall", "Shopping Mall"}, {"hotel", "Grand Hotel"},
+	{"art_studio", "Art Studio"}, {"bank", "Bank"}, {"shop", "Corner Shop"}, {"mall", "Shopping Mall"}, {"hotel", "Grand Hotel"},
 	{"park", "Park"}, {"stadium", "Stadium"}, {"farm", "Farm"}, {"lighthouse", "Lighthouse"},
 	{"clock_tower", "Clock Tower"}, {"bridge", "Bridge"}, {"town", "Small Town"},
 }

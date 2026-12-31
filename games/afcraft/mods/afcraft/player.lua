@@ -119,11 +119,11 @@ local function welcome(name)
 	local info = core.get_player_window_information and core.get_player_window_information(name)
 	local touch = info and info.touch_controls
 	local cards = touch and {
-		{"Move", "Use the joystick. Drag the screen to look around."},
+		{"Move", "Joystick to walk. Double tap up or down: jetpack."},
 		{"Build", "Hold a block to break it. Tap to place or use."},
 		{"Discover", "The inventory button opens blocks, recipes and the map."},
 	} or {
-		{"Move", "W A S D to walk, Space to jump. K toggles flying."},
+		{"Move", "W A S D to walk, Space to jump. Double tap Space or Shift: jetpack."},
 		{"Build", "Left click breaks. Right click places, opens, sits or sleeps."},
 		{"Discover", "I opens blocks, recipes, ready-made buildings and the map."},
 	}

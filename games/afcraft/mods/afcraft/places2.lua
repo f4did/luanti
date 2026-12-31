@@ -89,7 +89,8 @@ end)
 add("supermarket", "Supermarket", 9, function()
 	local c = block({w = 25, d = 19, sh = 6, wall = "concrete_white", trim = "concrete_green", window = "glass_cyan", label = "Supermarket", floor = "polished_marble", double = true})
 	for x = 4, 16, 4 do
-		c:box(x, 1, 7, x, 2, 14, "bookshelf")
+		c:box(x, 1, 7, x, 1, 14, "cabinet", 1)
+		for z = 7, 14 do c:set(x, 2, z, z % 2 == 0 and "crate" or "barrel") end
 		c:set(x, 3, 7, ({"neon_green", "neon_yellow", "neon_red", "neon_blue"})[x / 4])
 	end
 	for z = 7, 14 do c:set(22, 1, z, "fridge", 1) end
@@ -102,7 +103,7 @@ end)
 
 add("museum", "Museum", 8, function()
 	local c = block({w = 23, d = 17, sh = 7, wall = "polished_marble", trim = "polished_slate", window = "glass_blue", label = "Museum", floor = "polished_slate", double = true})
-	local shows = {"gold_block", "crystal_block", "iron_block", "nightstone", "polished_basalt", "bookshelf"}
+	local shows = {"gold_block", "crystal_block", "iron_block", "nightstone", "polished_basalt", "neon_cyan"}
 	for i, name in ipairs(shows) do
 		local x, z = 4 + ((i - 1) % 3) * 7, i <= 3 and 6 or 12
 		if not core.registered_nodes["afcraft:" .. name] then name = "crystal_block" end
@@ -110,7 +111,7 @@ add("museum", "Museum", 8, function()
 		c:walls(x - 1, 1, z - 1, x + 1, 1, z + 1, "fence_birch")
 	end
 	for _, x in ipairs({7, 15}) do c:set(x, 1, 9, "bench") end
-	ents(c, {who(2, 1, 3, "police"), who(12, 1, 3, "librarian", "books")})
+	ents(c, {who(2, 1, 3, "police"), who(12, 1, 3, "woman")})
 	return c
 end)
 

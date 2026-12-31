@@ -9,13 +9,14 @@ P.make.mall = function()
 	c.entities = {}
 	local function who(x, y, z, role, shop) c.entities[#c.entities + 1] = {x, y, z, "afcraft:villager_" .. role, "stay", shop} end
 	c:box(mid - 2, 1, 1, mid + 1, 3, 1, "air")
+	c.lift = {x = 9, z = 8, floors = 3, sh = 5}
 
 	-- shops: x 1..7 on the left, 23..29 on the right, three along each side
 	local floors = {
 		{"cars", "food", "general", "cars", "food", "clothes"},
-		{"pets", "books", "clothes", "home", "general", "books"},
+		{"pets", "games", "clothes", "home", "general", "cars"},
 		{"home", "games", "food", "pets", "clothes", "games"}}
-	local colours = {cars = "red", food = "orange", general = "green", clothes = "pink", pets = "yellow", books = "blue", home = "brown", games = "purple"}
+	local colours = {cars = "red", food = "orange", general = "green", clothes = "pink", pets = "yellow", home = "brown", games = "purple"}
 	for f = 0, 2 do
 		local y = f * 5 + 1
 		for i, kind in ipairs(floors[f + 1]) do
@@ -99,12 +100,6 @@ function W.pets(c, x, y, z, left, who)
 	c.entities[#c.entities + 1] = {x(0), y, z + 3, "afcraft:pet_cat"}
 	c.entities[#c.entities + 1] = {x(1), y, z + 2, "afcraft:pet_rabbit"}
 	who(x(3), y, z + 2, "petkeeper", "pets")
-end
-function W.books(c, x, y, z, left, who)
-	counter(c, x, y, z)
-	c:box(x(0), y, z, x(0), y + 1, z + 4, "bookshelf")
-	c:set(x(1), y, z, "sofa_green", left and 3 or 1); c:set(x(1), y, z + 4, "chair_oak", left and 3 or 1)
-	who(x(3), y, z + 2, "librarian", "books")
 end
 function W.home(c, x, y, z, left, who)
 	counter(c, x, y, z)

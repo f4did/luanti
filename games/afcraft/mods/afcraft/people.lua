@@ -1,4 +1,4 @@
--- Townsfolk you can choose, pets that follow you, shops with coins, and books.
+-- Townsfolk you can choose, pets that follow you, shops with coins, and more.
 local F = core.formspec_escape
 local function say(name, text) core.chat_send_player(name, text) end
 local function near(player, obj)
@@ -12,27 +12,6 @@ local function coins(player) return player:get_meta():get_int("afcraft:coins") e
 local function add_coins(player, n) player:get_meta():set_int("afcraft:coins", coins(player) + n) end
 core.register_on_newplayer(function(player) add_coins(player, START) end)
 
----------------------------------------------------------------- books
-local BOOKS = {
-	{"book_builder", "The Builder's Handbook", "Start with a floor, then walls, then the roof.\n\nUse two kinds of wood or stone together: one for the walls and one for the corners.\n\nWindows two blocks high let in the most light.\n\nLamps under the ceiling keep a room safe at night."},
-	{"book_farming", "Green Fingers", "Break tall grass to find seeds.\n\nTurn soil with a hoe, keep water close and plant.\n\nWheat turns golden when it is ready.\n\nBake it into bread and you will never go hungry."},
-	{"book_wires", "Sparks and Switches", "A lever gives power until you flip it back.\n\nCable carries power to lamps and doors.\n\nA night sensor lights your street by itself.\n\nHide cables under the floor for a tidy house."},
-	{"book_travel", "Roads and Rails", "Tap a vehicle to sit in it. Sneak to get out.\n\nThe train needs rails. Press back when it is stopped to turn around.\n\nSave places on your map so you can always find home."},
-	{"book_story", "The Little Lamp", "A little lamp stood at the end of a long road. Nobody came that way any more, and it wondered why it should shine.\n\nOne stormy night a traveller, quite lost, saw a small gold dot far away, and walked until she reached it.\n\nAfter that the lamp never wondered again."},
-}
-for _, b in ipairs(BOOKS) do
-	local id, title, text = b[1], b[2], b[3]
-	local function read(stack, user)
-		if user and user:is_player() then
-			core.show_formspec(user:get_player_name(), "afcraft:book", "formspec_version[6]size[9,9]label[0.6,0.8;" .. F(title) ..
-				"]box[0.6,1.2;1.6,0.07;#ffc348]textarea[0.6,1.6;7.8,5.8;;;" .. F(text) .. "]button_exit[3,7.7;3,0.9;close;Close]")
-		end
-		return stack
-	end
-	core.register_craftitem("afcraft:" .. id, {description = title .. "\nUse to read.", af_cat = "item",
-		inventory_image = "af_" .. id .. ".png", stack_max = 1, on_use = read, on_secondary_use = read,
-		on_place = function(stack, user) return read(stack, user) end})
-end
 
 ---------------------------------------------------------------- pets
 local PETS = {{"dog", "Dog", 2.6, 0.75}, {"cat", "Cat", 2.4, 0.65}, {"rabbit", "Rabbit", 2.8, 0.55}, {"parrot", "Parrot", 3.0, 0.65}}
@@ -115,8 +94,6 @@ local SHOPS = {
 		{"afcraft:seeds 4", 2}, {"afcraft:oak_sapling 2", 3}, {"afcraft:glass 8", 6}, {"afcraft:lantern 2", 6}}},
 	food = {"Food Court", {{"afcraft:bread", 3}, {"afcraft:apple", 2}, {"afcraft:cooked_meat", 6}, {"afcraft:flask_full", 3}}},
 	pets = {"Pet Shop", {{"afcraft:pet_dog", 30}, {"afcraft:pet_cat", 25}, {"afcraft:pet_rabbit", 20}, {"afcraft:pet_parrot", 35}}},
-	books = {"Book Shop", {{"afcraft:book_builder", 5}, {"afcraft:book_farming", 5}, {"afcraft:book_wires", 5},
-		{"afcraft:book_travel", 5}, {"afcraft:book_story", 8}}},
 	home = {"Furniture Store", {{"afcraft:bed", 12}, {"afcraft:chair_oak", 4}, {"afcraft:sofa_blue", 10}, {"afcraft:tv", 20},
 		{"afcraft:computer", 25}, {"afcraft:fridge", 18}, {"afcraft:lamp_post", 8}, {"afcraft:pot_red", 3}}},
 	cars = {"Vehicle Showroom", {{"afcraft:kart", 40}, {"afcraft:sedan", 60}, {"afcraft:taxi", 60}, {"afcraft:jeep", 70},
@@ -192,7 +169,7 @@ end
 local ROLES = { -- id, title, shop or nil
 	{"man", "Man"}, {"woman", "Woman"}, {"police", "Police Officer"}, {"policewoman", "Policewoman"}, {"officer", "IAS Officer"},
 	{"doctor", "Doctor"}, {"nurse", "Nurse"}, {"firefighter", "Firefighter"}, {"teacher", "Teacher"}, {"chef", "Chef", "food"},
-	{"shopkeeper", "Shopkeeper", "general"}, {"petkeeper", "Pet Keeper", "pets"}, {"librarian", "Librarian", "books"},
+	{"shopkeeper", "Shopkeeper", "general"}, {"petkeeper", "Pet Keeper", "pets"},
 	{"banker", "Banker"}, {"farmer", "Farmer"}, {"mason", "Mason"}, {"trader", "Trader"}}
 
 local LINES = {
@@ -370,7 +347,7 @@ staff("police", {{5, 1, 3, "police"}, {11, 1, 3, "policewoman"}, {8, 1, 7, "offi
 staff("fire_station", {{7, 1, 3, "firefighter"}, {11, 1, 3, "firefighter"}})
 staff("hospital", {{6, 1, 8, "doctor"}, {14, 1, 8, "nurse"}})
 staff("school", {{11, 1, 3, "teacher"}})
-staff("library", {{7, 1, 4, "librarian"}})
+staff("art_studio", {{7, 1, 4, "teacher"}})
 staff("bank", {{7, 1, 4, "banker"}})
 staff("shop", {{3, 1, 4, "shopkeeper"}})
 staff("villa", {{6, 1, 5, "woman"}})

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.15 (2026-12-31)
+- Touch: the up and down buttons sit one above the other, like a lift panel.
+- Jetpack: double tap up or down (Space or Shift on a keyboard) to switch it on, double tap again
+  to switch it off. No fall damage on the way down.
+- Lifts: a Lift Floor block, lifts in the multi-floor buildings, and a Lift Tower to place beside
+  any building. Stand on it and press up or down, or tap it to choose a floor.
+- Books removed: no bookshelves, books or book shop in any building; Library became Art Studio.
+- Graphics settings: Performance, Classic, Enhanced and Cinematic, or choose each effect.
+- Thunderstorms in the monsoon, northern lights on winter nights, shooting stars and meteor
+  showers, snow cover and frozen water in winter that thaws afterwards.
+- New places: pool villa, fairytale castle, snow village, neon skyline, crystal cavern, glowing
+  falls, lift tower (84 in all).
+- Checked on Linux, including real key presses for the jetpack and lifts. The jetpack for guests
+  in multiplayer, and real phone or laptop play, are not tested.
+
 ## 0.14 (2026-12-31)
 - Sixteen more ready-made places (77 in all), with people: modern house, log cabin, farmhouse,
   haveli, dhaba, supermarket, museum, court house, playground, cricket ground, metro station,

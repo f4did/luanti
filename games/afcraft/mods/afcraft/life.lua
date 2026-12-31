@@ -9,7 +9,7 @@ local DOING = {
 	nurse = {"Preparing medicine", "Checking on patients"}, firefighter = {"Checking equipment", "Rolling hoses"},
 	teacher = {"Teaching the class", "Marking homework"}, chef = {"Cooking", "Chopping vegetables", "Plating food"},
 	shopkeeper = {"Stocking shelves", "Counting stock"}, petkeeper = {"Feeding the pets", "Cleaning cages"},
-	librarian = {"Sorting books", "Stamping a book"}, banker = {"Counting notes", "Updating a passbook"},
+	banker = {"Counting notes", "Updating a passbook"},
 	farmer = {"Sorting seeds", "Checking the crop"}, mason = {"Measuring a wall", "Mixing mortar"}, trader = {"Checking prices", "Packing goods"},
 	man = {"Looking around", "Waiting for a friend"}, woman = {"Looking around", "Choosing something"},
 	visit = {"Shopping", "Looking around", "Chatting"}, student = {"Studying", "Reading", "Writing notes"},

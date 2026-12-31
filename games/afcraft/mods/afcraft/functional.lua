@@ -16,9 +16,9 @@ node("ladder", "Ladder", "build", {drawtype = "signlike", inventory_image = "af_
 core.register_craft({output = "afcraft:ladder 3", recipe = {{"afcraft:stick", "", "afcraft:stick"},
 	{"afcraft:stick", "afcraft:stick", "afcraft:stick"}, {"afcraft:stick", "", "afcraft:stick"}}})
 
-node("bookshelf", "Bookshelf", "build", {tiles = {"af_oak_planks.png", "af_oak_planks.png", "af_bookshelf.png"},
-	groups = {wood = 2}, sounds = S.wood})
-core.register_craft({output = "afcraft:bookshelf", recipe = {{P, P, P}, {"afcraft:stick", "afcraft:stick", "afcraft:stick"}, {P, P, P}}})
+-- kept only so that older worlds still load; it is not offered anywhere
+node("bookshelf", "Shelf", "build", {tiles = {"af_oak_planks.png", "af_oak_planks.png", "af_bookshelf.png"},
+	groups = {wood = 2, not_in_creative_inventory = 1}, sounds = S.wood})
 node("table", "Table", "build", {tiles = {"af_oak_planks.png"}, drawtype = "nodebox", paramtype = "light",
 	node_box = {type = "fixed", fixed = {{-0.5, 0.3, -0.5, 0.5, 0.45, 0.5}, {-0.4, -0.5, -0.4, -0.28, 0.3, -0.28},
 		{0.28, -0.5, -0.4, 0.4, 0.3, -0.28}, {-0.4, -0.5, 0.28, -0.28, 0.3, 0.4}, {0.28, -0.5, 0.28, 0.4, 0.3, 0.4}}},

@@ -238,7 +238,7 @@ extra("police", {{3, 1, 3, "police"}, {13, 1, 5, "police"}, {4, 1, 7, "policewom
 extra("fire_station", {{4, 1, 3, "firefighter"}, {14, 1, 3, "firefighter"}}, 2)
 extra("hospital", {{4, 1, 4, "nurse"}, {12, 1, 4, "doctor"}, {16, 1, 6, "nurse"}}, 6, "patient")
 extra("school", {{5, 1, 3, "teacher"}}, 9, "student")
-extra("library", nil, 5, "student") extra("bank", {{4, 1, 4, "banker"}}, 4) extra("shop", nil, 3) extra("mall", nil, 20)
+extra("art_studio", nil, 5, "student") extra("bank", {{4, 1, 4, "banker"}}, 4) extra("shop", nil, 3) extra("mall", nil, 20)
 extra("hotel", nil, 6) extra("park", nil, 5) extra("stadium", nil, 18) extra("farm", {{2, 1, 2, "farmer"}}, 2)
 extra("town", nil, 10) extra("market", nil, 8) extra("amusement_park", nil, 12) extra("aquarium", nil, 6)
 extra("station", nil, 9) extra("skyscrapers", nil, 10)
