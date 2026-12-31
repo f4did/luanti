@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.13 (2026-12-31)
+- People at work: placed staff and visitors walk between desks, counters and seats, work, sit and
+  show what they are doing. Visitors leave at night; police, doctors, nurses and firefighters stay.
+- Ready-made places now come with people (330 people, pets and vehicles across 61 places).
+- Settings screen: time of day, day length, five seasons with rain, snow, petals and leaves,
+  people busy or calm, animals, "add visitors here".
+- Driving: separate accelerator, brake and handbrake, smooth steering, faster on roads, dashboard
+  with wheel, pedals and speed. Touch: choose where the accelerator, brake and exit buttons sit
+  (host or single player only; the steering joystick stays bottom left).
+- Twelve new places (cafe, restaurant, cinema, gym, petrol pump, bus stand, crossroads, garden,
+  pool, office, post office, airport) and new blocks: roads, zebra crossing, traffic lights, roof
+  tiles, iron bars, bench, vending machine and more.
+- Tested on Linux with simulated input. Not tested: Windows or Android hardware, real touch,
+  multiplayer, phone performance with large crowds.
+
 ## 0.12 (2026-12-31)
 - Vehicles: a tap or click now sits you in them; they are only picked up with Sneak + hit, or a long
   press on touch. You can see the rider through the windows. Placed items use long press on touch.

@@ -189,9 +189,6 @@ core.register_on_joinplayer(function(player)
 	player:hud_set_flags({minimap = false, minimap_radar = false})
 	player:set_lighting({saturation = 1.18, shadows = {intensity = 0.3}, bloom = {intensity = 0.03, strength_factor = 0.9, radius = 1},
 		volumetric_light = {strength = 0.08}})
-	player:set_clouds({density = 0.36, color = "#fff6fbe8", thickness = 18, height = 130})
-	player:set_sun({scale = 1.25})
-	player:set_moon({scale = 1.25})
 end)
 core.register_on_leaveplayer(function(player) state[player:get_player_name()] = nil end)
 

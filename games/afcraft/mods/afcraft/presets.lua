@@ -137,7 +137,7 @@ function make.police()
 		label = "Police Station", floor = "polished_slate", double = true})
 	c:box(5, 1, 5, 9, 1, 5, "table")
 	-- two cells with iron bars
-	c:box(1, 1, 9, 9, 3, 9, "fence_pine")
+	c:box(1, 1, 9, 9, 3, 9, "bars")
 	c:box(5, 1, 10, 5, 3, 11, "iron_block")
 	for _, x in ipairs({2, 7}) do c:box(x, 1, 9, x, 2, 9, "air"); c:bed(x + 1, 1, 11) end
 	desk(c, 3, 5, 4); desk(c, 7, 5, 4); desk(c, 11, 5, 4); chest(c, 1, 5, 2); shelves(c, 4, 8, 5, 11)
@@ -526,7 +526,7 @@ local function place(name, id, done)
 			for _, e in ipairs(c.entities or {}) do
 				local at = world(e[1], e[2], e[3])
 				local taken = false
-				for _, o in ipairs(core.get_objects_inside_radius(at, 1.5)) do
+				for _, o in ipairs(core.get_objects_inside_radius(at, e[5] and 0.6 or 1.5)) do
 					local le = o:get_luaentity()
 					if le and le.name == e[4] then taken = true end
 				end

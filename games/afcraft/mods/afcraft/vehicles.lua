@@ -17,6 +17,7 @@ local function mount(self, player, seat)
 	player:set_animation({x = 1.5, y = 2}, 1, 0)
 	player:set_eye_offset({x = 0, y = seat + 1, z = 0}, {x = 0, y = 8, z = -10})
 	self.held = true -- ignore the key that was already down
+	self.steer = 0
 end
 
 local function dismount(self)
@@ -135,10 +136,16 @@ for _, v in ipairs(FLEET) do
 			local limit = top
 			if v.water and not wet and not in_water(vector.offset(pos, 0, -0.4, 0)) then limit = 1 end
 			if not v.water and not v.air and wet then limit = 2 end
+			-- good roads are faster
+			if not v.water and not v.air and core.get_node(vector.offset(pos, 0, -0.4, 0)).name:find("^afcraft:road") then limit = limit * 1.3 end
+			local ask = player and afcraft.drive.read(player, v.air) or {}
 			local s = self.speed
-			if c.up then s = s + pickup * dt
-			elseif c.down then s = s - pickup * 1.6 * dt
-			else s = s - s * math.min(1, dt * 1.5) end
+			if ask.brake or ask.hand then
+				local stop = pickup * (ask.hand and 4 or 2.6) * dt
+				s = s > 0 and math.max(0, s - stop) or math.min(0, s + stop)
+			elseif ask.gas then s = s + pickup * (s < 0 and 2.2 or 1) * dt
+			elseif ask.reverse then s = s - pickup * (s > 0 and 2.2 or 0.8) * dt
+			else s = s - s * math.min(1, dt * 0.7) end
 			s = math.max(-limit * 0.4, math.min(limit, s))
 			-- walls stop the vehicle
 			if moveresult and moveresult.collides then
@@ -151,12 +158,17 @@ for _, v in ipairs(FLEET) do
 			end
 			self.speed = s
 			local yaw = obj:get_yaw()
-			local steer = (c.left and 1 or 0) - (c.right and 1 or 0)
-			if steer ~= 0 then
+			-- the wheel turns smoothly and springs back
+			local want = (ask.left and 1 or 0) - (ask.right and 1 or 0)
+			local now = self.steer or 0
+			now = now + math.max(-dt * 4, math.min(dt * 4, want - now))
+			self.steer = now
+			if math.abs(now) > 0.02 then
 				local grip = (v.air or v.water) and 1 or math.max(-1, math.min(1, s / 4))
-				yaw = yaw + steer * turn * grip * dt
+				local by = now * turn * grip * dt * (player and afcraft.drive.sensitivity(player) or 1)
+				yaw = yaw + by
 				obj:set_yaw(yaw)
-				if player then player:set_look_horizontal(player:get_look_horizontal() + steer * turn * grip * dt) end
+				if player then player:set_look_horizontal(player:get_look_horizontal() + by) end
 			end
 			local dir = core.yaw_to_dir(yaw)
 			local vy = obj:get_velocity().y
@@ -297,7 +309,7 @@ core.register_entity("afcraft:train", {
 		if not (clicker and clicker:is_player()) then return end
 		if self.driver == clicker:get_player_name() then dismount(self) else
 			mount(self, clicker, 2)
-			say(clicker:get_player_name(), "Forward: faster. Back: slower, or turn around when stopped. Sneak: get off.")
+			say(clicker:get_player_name(), "Accelerator: faster. Brake: slower. Back when stopped: turn around. Sneak: get off.")
 		end
 	end,
 	on_punch = function(self, puncher) return pick_up(self, puncher, 2) end,
@@ -318,12 +330,15 @@ core.register_entity("afcraft:train", {
 		local c = player and player:get_player_control() or {}
 		if c.sneak and not self.held then dismount(self) end
 		if not c.sneak then self.held = false end
-		if c.up then self.speed = math.min(TOP, self.speed + 4 * dt)
-		elseif c.down then
+		local ask = player and afcraft.drive.read(player) or {}
+		if ask.brake or ask.hand then self.speed = math.max(0, self.speed - 9 * dt)
+		elseif ask.gas then self.speed = math.min(TOP, self.speed + 4 * dt)
+		elseif ask.reverse then
 			if self.speed > 0 then self.speed = math.max(0, self.speed - 8 * dt); self.braked = true
 			elseif not self.braked then reverse(self); self.braked = true end
-		elseif not self.driver then self.speed = math.max(0, self.speed - 2 * dt) end
-		if not c.down then self.braked = false end
+		elseif not self.driver then self.speed = math.max(0, self.speed - 2 * dt)
+		else self.speed = math.max(0, self.speed - 0.4 * dt) end
+		if not ask.reverse then self.braked = false end
 		dt = math.min(dt, 0.2)
 		if self.speed > 0 then drive(self, dt) end
 		local here = point(self)

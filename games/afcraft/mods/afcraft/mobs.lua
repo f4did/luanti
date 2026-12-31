@@ -30,6 +30,11 @@ local function register(name, d)
 			if data then
 				-- someone placed on purpose: saved with the world and never wanders off
 				self.placed, self.home, self.shop = true, core.string_to_pos(data), shop ~= "" and shop or nil
+				if self.shop and self.shop:sub(1, 5) == "visit" then
+					-- a visitor: shops, looks around and goes home at night
+					self.visitor, self.shop = self.shop:sub(7) ~= "" and self.shop:sub(7) or "visit", nil
+					if self.visitor == "student" then self.object:set_properties({visual_size = {x = 7.8, y = 7.8}}) end
+				end
 				self.object:set_properties({static_save = true})
 			else
 				self.home = d.tether and core.string_to_pos(staticdata or "") or nil
@@ -47,7 +52,8 @@ local function register(name, d)
 		get_staticdata = function(self)
 			if not self.home then return "" end
 			local at = core.pos_to_string(self.home)
-			return self.placed and ("stay:" .. at .. "|" .. (self.shop or "")) or at
+			local extra = self.visitor and (self.visitor == "visit" and "visit" or ("visit:" .. self.visitor)) or self.shop or ""
+			return self.placed and ("stay:" .. at .. "|" .. extra) or at
 		end,
 		on_step = function(self, dt)
 			self.t = self.t + dt
@@ -58,6 +64,7 @@ local function register(name, d)
 			local pos = obj:get_pos()
 			if not self.placed and not players_near(pos, 80) then obj:remove() return end
 			self.turn, self.cool, self.scared = self.turn - step, self.cool - step, self.scared - step
+			if self.placed and d.npc and afcraft.life and afcraft.life.step(self, pos, step) then return end
 			local speed = d.speed
 			local target = d.hostile and players_near(pos, 14)
 			if target and core.is_creative_enabled(target:get_player_name()) then target = nil end

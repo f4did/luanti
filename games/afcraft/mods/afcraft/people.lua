@@ -376,5 +376,16 @@ staff("shop", {{3, 1, 4, "shopkeeper"}})
 staff("villa", {{6, 1, 5, "woman"}})
 staff("hotel", {{6, 1, 3, "woman"}, {8, 1, 3, "man"}})
 
-afcraft.people = {roles = ROLES, pets = PETS, shops = SHOPS, sell = SELL, buy = buy, sell_one = sell, coins = coins,
+-- for machines that sell things
+local function spend(player, price, item)
+	local free = core.is_creative_enabled(player:get_player_name())
+	local inv = player:get_inventory()
+	if not free and coins(player) < price then return false, "You need " .. price .. " coins." end
+	if not inv:room_for_item("main", item) then return false, "Your inventory is full." end
+	inv:add_item("main", item)
+	if not free then add_coins(player, -price) end
+	return true
+end
+
+afcraft.people = {spend = spend, roles = ROLES, pets = PETS, shops = SHOPS, sell = SELL, buy = buy, sell_one = sell, coins = coins,
 	add_coins = add_coins, invite = invite, show = show_people, open_shop = open_shop}

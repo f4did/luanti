@@ -120,7 +120,9 @@ end
 local function freezing(pos)
 	local b = core.get_biome_data(pos)
 	local n = b and core.get_biome_name(b.biome)
-	return n == "snow" or n == "taiga"
+	if n == "snow" or n == "taiga" then return true end
+	-- winter is cold everywhere under the open sky
+	return afcraft.world and afcraft.world.season() == "winter" and core.get_node_light(pos, 0.5) == 15
 end
 
 core.register_on_joinplayer(function(player)

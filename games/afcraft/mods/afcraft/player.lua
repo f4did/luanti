@@ -88,7 +88,7 @@ local function refresh(player)
 		fs[#fs + 1] = "label[0.8,1.6;Crafting]list[current_player;craft;0.8,2;3,3;]label[4.9,3.8;=>]" ..
 			"list[current_player;craftpreview;5.8,3.25;1,1;]list[current_player;main;0.5,6.5;8,4;]" ..
 			"listring[current_player;main]listring[current_player;craft]" ..
-			"button[7.6,2;2.7,0.8;people;People & Pets]button[7.6,2.95;2.7,0.8;views;Views]button[7.6,3.9;2.7,0.8;map;Map]"
+			"button[7.6,2;2.7,0.8;people;People & Pets]button[7.6,2.95;2.7,0.8;views;Views]button[7.6,3.9;2.7,0.8;map;Map]button[7.6,4.85;2.7,0.8;settings;Settings]"
 	elseif st.tab == "recipes" then
 		local items = matches("all", st.query, true)
 		local rows = st.recipe and 3 or 7
@@ -105,10 +105,11 @@ local function refresh(player)
 		for _, s in ipairs(grid_fs) do fs[#fs + 1] = s end
 		fs[#fs + 1] = "list[current_player;main;0.5,9;8,2;]"
 		if creative then
-			fs[#fs + 1] = "button[0.5,11.3;3.7,0.6;buildings;Ready-made buildings]button[4.25,11.3;2.6,0.6;people;People & Pets]" ..
-				"button[6.9,11.3;1.6,0.6;views;Views]button[8.55,11.3;1.7,0.6;map;Map]"
+			fs[#fs + 1] = "button[0.5,11.3;2.75,0.6;buildings;Buildings]button[3.3,11.3;2.55,0.6;people;People & Pets]" ..
+				"button[5.9,11.3;1.35,0.6;views;Views]button[7.3,11.3;1.1,0.6;map;Map]button[8.45,11.3;1.8,0.6;settings;Settings]"
 		else
-			fs[#fs + 1] = "button[0.5,11.3;5,0.6;people;People & Pets]button[5.55,11.3;2.3,0.6;views;Views]button[7.9,11.3;2.35,0.6;map;Map]"
+			fs[#fs + 1] = "button[0.5,11.3;3.4,0.6;people;People & Pets]button[3.95,11.3;1.9,0.6;views;Views]" ..
+				"button[5.9,11.3;1.9,0.6;map;Map]button[7.85,11.3;2.4,0.6;settings;Settings]"
 		end
 	end
 	player:set_inventory_formspec(table.concat(fs))
@@ -180,6 +181,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	if fields.map then afcraft.map.open(player) return true end
 	if fields.people then afcraft.people.show(name) return true end
 	if fields.views then afcraft.hud.show_views(name) return true end
+	if fields.settings then afcraft.world.show(name) return true end
 	if fields.buildings and creative then afcraft.presets.show(name) return true end
 	if fields.find or fields.key_enter_field == "q" then st.page, redraw = 1, true end
 	if fields.prev then st.page, redraw = st.page - 1, true end
