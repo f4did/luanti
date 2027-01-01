@@ -27,7 +27,7 @@ end
 
 -- every lift floor in this column, lowest first
 function L.floors(pos)
-	local lo, hi = {x = pos.x, y = pos.y - 80, z = pos.z}, {x = pos.x, y = pos.y + 80, z = pos.z}
+	local lo, hi = {x = pos.x, y = pos.y - 220, z = pos.z}, {x = pos.x, y = pos.y + 220, z = pos.z}
 	core.load_area(lo, hi)
 	local list = {}
 	for y = lo.y, hi.y do
@@ -126,7 +126,9 @@ core.register_globalstep(function(dt)
 				t.obj:set_velocity(vector.zero()); t.obj:set_pos(floor_spot(t.to))
 				t.stage, t.t = "open", 0
 			else
-				local speed = math.max(0.6, math.min(SPEED, math.abs(left) * 2.5, (t.t - DOOR) * 4 + 0.8))
+				-- tall towers: the longer the trip, the faster the cabin
+				t.top = t.top or math.max(SPEED, math.min(20, math.abs(left) / 7))
+				local speed = math.max(0.6, math.min(t.top, math.abs(left) * 2.5, (t.t - DOOR) * 4 + 0.8))
 				t.obj:set_velocity(vector.new(0, speed * (left > 0 and 1 or -1), 0))
 				if math.abs(left) < speed * dt * 1.5 then t.obj:set_velocity(vector.zero()); t.obj:set_pos(floor_spot(t.to)) end
 			end
@@ -195,11 +197,18 @@ function L.panel(player, pos)
 		return
 	end
 	panels[name] = list
-	local fs = {"formspec_version[6]size[6," .. (1.8 + #list * 0.85) .. "]style_type[label;font=bold;font_size=+5]label[0.6,0.75;Lift]style_type[label;font=normal;font_size=+0]"}
-	for i = #list, 1, -1 do
+	-- tall towers get several columns, ground floor bottom left
+	local rows = math.min(#list, 10)
+	local cols = math.ceil(#list / rows)
+	local fs = {("formspec_version[6]size[%f,%f]"):format(math.max(6, 1.2 + cols * 3), 1.8 + rows * 0.85) ..
+		"style_type[label;font=bold;font_size=+5]label[0.6,0.75;Lift]style_type[label;font=normal;font_size=+0]"}
+	local width = cols == 1 and 4.8 or 2.85
+	for i = 1, #list do
 		local label = i == 1 and "Ground floor" or ("Floor " .. (i - 1))
+		if cols > 1 then label = i == 1 and "G" or tostring(i - 1) end
 		if list[i].y == pos.y then label = label .. " (here)" end
-		fs[#fs + 1] = ("button_exit[0.6,%f;4.8,0.75;floor_%d;%s]"):format(1.3 + (#list - i) * 0.85, i, F(label))
+		local col, row = math.floor((i - 1) / rows), (i - 1) % rows
+		fs[#fs + 1] = ("button_exit[%f,%f;%f,0.75;floor_%d;%s]"):format(0.6 + col * 3, 1.3 + (rows - 1 - row) * 0.85, width, i, F(label))
 	end
 	core.show_formspec(name, "afcraft:lift", table.concat(fs))
 end

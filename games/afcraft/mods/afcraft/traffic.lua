@@ -2,7 +2,7 @@
 -- people. Right-click one to ride along; Shift (or the down button) gets out.
 local X = {}
 afcraft.traffic = X
-local KINDS = {"sedan", "taxi", "police_car", "van", "auto_rickshaw", "bus", "scooter", "supercar", "ambulance", "school_bus", "motorbike", "truck", "ice_cream_van", "convertible", "double_decker"}
+local KINDS = {"sedan", "taxi", "police_car", "van", "auto_rickshaw", "bus", "scooter", "supercar", "ambulance", "school_bus", "motorbike", "truck", "ice_cream_van", "convertible", "sultan", "double_decker", "rosso", "nawab"}
 local count = 0
 
 -- loop: {{x, z}, ...} in design coordinates; start: which corner it begins at

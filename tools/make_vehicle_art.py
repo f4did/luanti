@@ -5,9 +5,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/games/afc
 T, M = ROOT + 'textures/', ROOT + 'models/'
 COL = {'red': (196,48,44), 'blue': (44,92,188), 'yellow': (236,192,40), 'green': (66,140,60), 'white': (232,234,236),
        'black': (34,36,42), 'grey': (128,134,144), 'glass': (150,206,232,120), 'orange': (226,120,34), 'purple': (128,70,168),
-       'brown': (132,92,54), 'lamp': (255,240,170), 'olive': (108,112,62), 'silver': (188,194,204), 'cyan': (40,170,180), 'pink': (222,100,156)}
+       'brown': (132,92,54), 'lamp': (255,240,170), 'olive': (108,112,62), 'silver': (188,194,204), 'cyan': (40,170,180), 'pink': (222,100,156),
+       'navy': (22,40,104), 'scarlet': (214,24,30), 'gold': (222,176,60)}
 NAMES = list(COL)
-pal = Image.new('RGBA', (64, 64))
+pal = Image.new('RGBA', (64, 128))  # four across, eight down
 for i, n in enumerate(NAMES):
     ImageDraw.Draw(pal).rectangle(((i%4)*16, (i//4)*16, (i%4)*16+15, (i//4)*16+15), fill=(COL[n]+(255,))[:4])
 pal.save(T + 'af_palette.png')
@@ -16,12 +17,12 @@ def model(name, boxes):  # boxes in blocks, front = +z; written in tenths of a b
     V, VT, F = [], [], []
     for x0, y0, z0, x1, y1, z1, col in boxes:
         x0, y0, z0, x1, y1, z1 = [v*10 for v in (x0, y0, z0, x1, y1, z1)]
-        i = NAMES.index(col); u, v = (i%4)*.25+.06, 1-(i//4)*.25-.19
+        i = NAMES.index(col); u, v = (i%4)*.25+.06, 1-(i//4)*.125-.095
         faces = [[(x1,y0,z1),(x0,y0,z1),(x0,y1,z1),(x1,y1,z1)], [(x0,y0,z0),(x1,y0,z0),(x1,y1,z0),(x0,y1,z0)],
                  [(x1,y0,z0),(x1,y0,z1),(x1,y1,z1),(x1,y1,z0)], [(x0,y0,z1),(x0,y0,z0),(x0,y1,z0),(x0,y1,z1)],
                  [(x0,y1,z0),(x1,y1,z0),(x1,y1,z1),(x0,y1,z1)], [(x0,y0,z1),(x1,y0,z1),(x1,y0,z0),(x0,y0,z0)]]
         for pts in faces:
-            n = len(V); V += pts; VT += [(u,v),(u+.12,v),(u+.12,v+.12),(u,v+.12)]; F.append(range(n+1, n+5))
+            n = len(V); V += pts; VT += [(u,v),(u+.12,v),(u+.12,v+.06),(u,v+.06)]; F.append(range(n+1, n+5))
     with open(M + 'af_' + name + '.obj', 'w') as f:
         for p in V: f.write('v %.3f %.3f %.3f\n' % p)
         for p in VT: f.write('vt %.3f %.3f\n' % p)
@@ -213,6 +214,44 @@ model('airship', hull('silver', 4.2, 1.6, -3.6, 3.6) + [(-1.0,4.4,3.6,1.0,4.9,4.
     (-1.61,4.35,-2.0,1.61,4.55,2.0,'blue')] + [(x,1.2,z,x+.06,3.9,z+.06,'black') for x in (-.7,.64) for z in (-1.0,.9)]
     + cabin(.75, -1.1, 1.0, 'brown', None, (-.1,-.7), waist=.65, top=1.2, floor=0))
 
+# AFCRAFT's own performance cars (0.21)
+def calipers(w, zs, r, col='scarlet'):
+    return [(x-.135,r-.02,z+.09,x+.135,r+.15,z+.19,col) for z in zs for x in (-w,w)]
+def grand(name, body, roof, rows, z0=-1.25, nose=1.75, top=1.38, extra=()):
+    model(name, cabin(.72, z0, .6, body, roof, rows, waist=.72, top=top, posts=3) + [
+        (-.76,.2,.6,.76,.66,nose,body), (-.76,.2,z0-.55,.76,.76,z0,body),
+        (-.46,.66,.75,-.22,.71,nose-.2,'black'), (.22,.66,.75,.46,.71,nose-.2,'black'),
+        (-.42,.24,nose,.42,.46,nose+.025,'black'), (-.8,.1,nose-.25,.8,.2,nose+.1,'black'),
+        (-.81,.14,-.5,-.75,.26,.6,'black'), (.75,.14,-.5,.81,.26,.6,'black'), (-.72,.76,z0-.55,.72,.84,z0-.35,'black'),
+        (-.5,.22,z0-.58,-.3,.34,z0-.55,'silver'), (.3,.22,z0-.58,.5,.34,z0-.55,'silver'),
+        (-.68,.5,nose,-.3,.55,nose+.035,'white'), (.3,.5,nose,.68,.55,nose+.035,'white'),
+        (-.68,.55,nose,-.6,.62,nose+.035,'white'), (.6,.55,nose,.68,.62,nose+.035,'white'),
+        (-.7,.52,z0-.58,-.25,.6,z0-.55,'red'), (.25,.52,z0-.58,.7,.6,z0-.55,'red')]
+        # closed back half: rear quarters, rear window and a sloping boot, so it reads as a saloon
+        + [(x,.72,z0,x+.07,top,z0+.5,body) for x in (-.725,.655)] + [(-.655,.72,z0,.655,top,z0+.06,'black'),
+           (-.66,.76,z0-.22,.66,1.02,z0,'black'), (-.72,.76,z0-.4,.72,.9,z0-.22,body)]
+        + wheels(.78, (z0+.1, 1.1), .33) + calipers(.78, (z0+.1, 1.1), .33) + list(extra))
+grand('sultan', 'navy', 'black', (-.15,-.8))
+grand('sultan_coupe', 'black', 'navy', (-.25,), z0=-1.0)
+def wedge(name, body, roof, trim, extra=()):
+    model(name, cabin(.72, -.7, .45, body, roof, (-.2,), waist=.56, top=1.12, posts=2) + [
+        (-.76,.16,.45,.76,.5,1.0,body), (-.72,.16,1.0,.72,.4,1.45,body), (-.6,.16,1.45,.6,.28,1.7,body),
+        (-.76,.16,-1.45,.76,.68,-.7,body), (-.5,.68,-1.25,.5,.72,-.75,'black'), (-.78,.1,1.4,.78,.16,1.75,trim),
+        (-.81,.2,-.7,-.72,.5,-.3,'black'), (.72,.2,-.7,.81,.5,-.3,'black'), (-.74,.68,-1.48,.74,.76,-1.32,trim),
+        (-.66,.4,1.42,-.34,.45,1.47,'white'), (.34,.4,1.42,.66,.45,1.47,'white'),
+        (-.66,.5,-1.47,-.2,.56,-1.45,'red'), (.2,.5,-1.47,.66,.56,-1.45,'red')]
+        # buttresses and a sloping engine cover behind the seat
+        + ([(x,.56,-.7,x+.09,1.12,-.48,body) for x in (-.73,.64)] + [(-.62,.68,-.86,.62,1.0,-.7,'black'), (-.68,.68,-1.05,.68,.86,-.86,body)] if roof else [])
+        + wheels(.78, (-.95,1.0), .31) + calipers(.78, (-.95,1.0), .31, 'gold') + list(extra))
+wedge('rosso', 'scarlet', 'black', 'black')
+wedge('rosso_spider', 'scarlet', None, 'black', [(-.5,.68,-.75,-.14,.98,-.62,'scarlet'), (.14,.68,-.75,.5,.98,-.62,'scarlet')])
+wedge('toofan', 'gold', 'black', 'black', [(-.82,1.0,-1.5,.82,1.07,-1.2,'black'), (-.55,.68,-1.4,-.48,1.0,-1.3,'black'), (.48,.68,-1.4,.55,1.0,-1.3,'black'),
+    (-.12,.501,.6,.12,.52,1.0,'black')])
+model('nawab', cabin(.78, -1.35, .8, 'black', 'black', (-.05,-.8), waist=1.0, top=1.85, floor=.4, posts=4) + [
+    (-.82,.4,.8,.82,1.0,1.55,'black'), (-.82,.4,-1.7,.82,1.0,-1.35,'black'), (-.6,.55,1.55,.6,.85,1.575,'silver'),
+    (-.86,.35,-1.2,-.78,.46,.9,'silver'), (.78,.35,-1.2,.86,.46,.9,'silver'), (-.7,1.95,-1.1,.7,2.0,.5,'silver')]
+    + wheels(.82, (-1.15,1.05), .36) + calipers(.82, (-1.15,1.05), .36) + lights(.78,-1.7,1.55,.82))
+
 # rails: straight, curve, junction, crossing
 def rail(name, arms, curve=False):
     im = Image.new('RGBA', (16,16), (0,0,0,0)); d = ImageDraw.Draw(im)
@@ -290,5 +329,6 @@ for n, col, kd in (('sedan','blue','car'), ('sports_car','red','car'), ('taxi','
                    ('supercar','orange','car'), ('limousine','black','long'), ('van','silver','long'), ('ambulance','white','long'), ('ice_cream_van','pink','long'),
                    ('school_bus','yellow','long'), ('double_decker','red','long'), ('tractor','red','truck'), ('garbage_truck','green','truck'), ('racing_car','blue','car'),
                    ('monster_truck','purple','truck'), ('speedboat','white','boat'), ('jet_ski','yellow','boat'), ('yacht','blue','boat'), ('cargo_plane','olive','plane'),
-                   ('supersonic','white','plane'), ('glider','cyan','plane'), ('stunt_plane','purple','plane'), ('rescue_helicopter','red','heli'), ('airship','silver','balloon')):
+                   ('supersonic','white','plane'), ('glider','cyan','plane'), ('stunt_plane','purple','plane'), ('rescue_helicopter','red','heli'), ('airship','silver','balloon'), ('sultan','navy','car'), ('sultan_coupe','black','car'),
+                   ('rosso','scarlet','car'), ('rosso_spider','scarlet','car'), ('toofan','gold','car'), ('nawab','black','car')):
     icon(n, col, kd)

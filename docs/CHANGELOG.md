@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.21
+- AFCRAFT performance cars: Sultan RS, Sultan Coupe, Rosso V8, Rosso Spider, Toofan Hypercar, Nawab SUV.
+- Two showrooms (Sultan and Rosso) with salespeople who sell those cars.
+- Giant towers: Sky Needle (200 tall), Twist (120), Sky Gate (100), each with a lift.
+- Lifts reach much higher, go faster on long trips and list many floors in columns.
+- The new cars join the city traffic.
+
 ## 0.20
 - Walk-in craft: jumbo jet, private jet, cargo plane with vehicles, cruise ship and express train.
 - 24 new vehicles (bikes, auto rickshaw, cars, vans, buses, tractor, racers, boats, planes, airship).

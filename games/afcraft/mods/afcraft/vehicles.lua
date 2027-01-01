@@ -13,7 +13,8 @@ local LOW = {bicycle = 0, motorbike = 0, scooter = -1, auto_rickshaw = -5, conve
 	rescue_helicopter = -2, airship = -5, sedan = -6, taxi = -6, police_car = -6, sports_car = -8, bus = -1, truck = -2, fire_truck = -2, helicopter = -4, train = -3,
 	-- in a plane you sit in the open cockpit on top
 	prop_plane = 7, biplane = 6, private_jet = 9, airliner = 15, fighter_jet = 5, seaplane = 7, rocket_plane = 7,
-	paper_plane = -1, balloon = -6, ufo = 2}
+	paper_plane = -1, balloon = -6, ufo = 2,
+	sultan = -6, sultan_coupe = -6, rosso = -8, rosso_spider = -6, toofan = -8, nawab = -3}
 local function mount(self, player, seat)
 	local name = player:get_player_name()
 	if rider_of[name] or self.driver or player:get_attach() then return end
@@ -147,6 +148,12 @@ local FLEET = {
 	{"stunt_plane", "Stunt Plane", 22, 8, 2.6, 0.8, 1.9, {shapeless = {"afcraft:prop_plane", "afcraft:dye_blue"}}, plane = 8},
 	{"rescue_helicopter", "Rescue Helicopter", 16, 7, 2.2, 0.75, 2.1, {shapeless = {"afcraft:helicopter", "afcraft:dye_red"}}, air = true},
 	{"airship", "Airship", 8, 2, 0.9, 1.4, 2.4, {shapeless = {"afcraft:balloon", "afcraft:iron_ingot"}}, air = true},
+	{"sultan", "Sultan RS", 26, 13, 2.6, 0.8, 1.4, {shapeless = {"afcraft:sedan", "afcraft:dye_blue", "afcraft:iron_ingot"}}},
+	{"sultan_coupe", "Sultan Coupe", 25, 13, 2.7, 0.8, 1.4, {shapeless = {"afcraft:sultan", "afcraft:dye_black"}}},
+	{"rosso", "Rosso V8", 30, 15, 2.8, 0.8, 1.15, {shapeless = {"afcraft:sports_car", "afcraft:dye_red", "afcraft:iron_ingot"}}},
+	{"rosso_spider", "Rosso Spider", 28, 15, 2.8, 0.8, 1.0, {shapeless = {"afcraft:rosso", "afcraft:glass"}}},
+	{"toofan", "Toofan Hypercar", 36, 18, 2.7, 0.8, 1.15, {shapeless = {"afcraft:supercar", "afcraft:iron_ingot"}}},
+	{"nawab", "Nawab Luxury SUV", 17, 8, 2.1, 0.85, 2.0, {shapeless = {"afcraft:jeep", "afcraft:glass"}}},
 }
 
 local function in_water(pos) return core.get_item_group(core.get_node(pos).name, "water") > 0 end

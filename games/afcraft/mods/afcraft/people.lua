@@ -99,7 +99,9 @@ local SHOPS = {
 	home = {"Furniture Store", {{"afcraft:bed", 12}, {"afcraft:chair_oak", 4}, {"afcraft:sofa_blue", 10}, {"afcraft:tv", 20},
 		{"afcraft:computer", 25}, {"afcraft:fridge", 18}, {"afcraft:lamp_post", 8}, {"afcraft:pot_red", 3}}},
 	cars = {"Vehicle Showroom", {{"afcraft:kart", 40}, {"afcraft:sedan", 60}, {"afcraft:taxi", 60}, {"afcraft:jeep", 70},
-		{"afcraft:sports_car", 110}, {"afcraft:bus", 90}, {"afcraft:boat", 30}, {"afcraft:helicopter", 180}}},
+		{"afcraft:sports_car", 110}, {"afcraft:sultan", 200}, {"afcraft:rosso", 260}, {"afcraft:bus", 90}, {"afcraft:boat", 30}, {"afcraft:helicopter", 180}}},
+	sultan = {"Sultan Showroom", {{"afcraft:sultan", 200}, {"afcraft:sultan_coupe", 210}, {"afcraft:nawab", 180}, {"afcraft:sedan", 60}}},
+	rosso = {"Rosso Supercar Gallery", {{"afcraft:rosso", 260}, {"afcraft:rosso_spider", 290}, {"afcraft:toofan", 450}, {"afcraft:racing_car", 300}}},
 }
 -- what shops pay: item, how many, coins
 local SELL = {{"afcraft:apple", 2, 1}, {"afcraft:wheat", 2, 1}, {"afcraft:coal", 2, 1}, {"afcraft:cobblestone", 16, 1},
