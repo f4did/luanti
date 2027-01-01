@@ -509,15 +509,16 @@ local function place(name, id, done)
 	core.emerge_area(lo, hi, function(_, _, left)
 		if left ~= 0 then return end
 		core.after(0, function()
-			busy[name] = nil
-			if not core.get_player_by_name(name) then return end
+			if not core.get_player_by_name(name) then busy[name] = nil return end
+			local facing = player:get_look_horizontal()
 			local needed = {}
 			for _, ch in ipairs(changes) do
 				core.load_area(ch.pos)
 				local old = core.get_node(ch.pos)
 				if old.name ~= ch.node.name or old.param2 ~= ch.node.param2 then needed[#needed + 1] = ch end
 			end
-			afcraft.builder.apply(name, needed, true)
+			afcraft.builder.apply(name, needed, true, function()
+			busy[name] = nil
 			for _, s in ipairs(c.signs) do
 				local pos = world(s.x, s.y, s.z)
 				if core.get_node(pos).name == "afcraft:sign" then
@@ -536,9 +537,10 @@ local function place(name, id, done)
 				local data = e[5] == "stay" and ("stay:" .. core.pos_to_string(at) .. "|" .. (e[6] or "")) or nil
 				local obj = not taken and core.add_entity(vector.offset(at, 0, e[4] == "afcraft:train" and 0 or -0.45, 0), e[4], data)
 				-- parked facing you; the train along the track
-				if obj then obj:set_yaw(player:get_look_horizontal() + (e[4] == "afcraft:train" and -math.pi / 2 or math.pi)) end
+				if obj then obj:set_yaw(facing + (e[4] == "afcraft:train" and -math.pi / 2 or math.pi)) end
 			end
 			if done then done() end
+			end)
 		end)
 	end)
 end

@@ -33,9 +33,13 @@ local function writable(pos, name)
 	return true
 end
 
-local function apply(name, changes, record)
-	local before, skipped = {}, 0
-	for _, c in ipairs(changes) do
+local SLICE = 2500 -- blocks laid per step, so a huge building never freezes the game
+
+local function apply(name, changes, record, finished)
+	local before, skipped, at = {}, 0, 0
+	local function slice()
+	for i = at + 1, math.min(at + SLICE, #changes) do
+		local c = changes[i]
 		core.load_area(c.pos)
 		local old = core.get_node(c.pos)
 		if old.name ~= "ignore" and writable(c.pos, name) then
@@ -45,12 +49,17 @@ local function apply(name, changes, record)
 			skipped = skipped + 1
 		end
 	end
+	at = at + SLICE
+	if at < #changes then core.after(0.05, slice) return end
 	if record then
 		undo[name] = undo[name] or {}
 		table.insert(undo[name], before)
 		if #undo[name] > UNDO_STEPS then table.remove(undo[name], 1) end
 	end
 	say(name, #before .. " blocks changed." .. (skipped > 0 and (" " .. skipped .. " skipped.") or ""))
+	if finished then finished() end
+	end
+	slice()
 end
 
 local actions = {}

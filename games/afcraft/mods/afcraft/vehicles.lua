@@ -56,7 +56,7 @@ local function pick_up(self, puncher, seat)
 	end
 	if self.driver then return true end
 	local name = puncher:get_player_name()
-	if core.is_protected(vector.round(self.object:get_pos()), name) then return true end
+	if core.is_protected(vector.round(self.object:get_pos()), name) or not afcraft.guests.full(name) then return true end
 	if not core.is_creative_enabled(name) then
 		local left = puncher:get_inventory():add_item("main", "afcraft:" .. self.kind)
 		if not left:is_empty() then say(name, "Your inventory is full.") return true end

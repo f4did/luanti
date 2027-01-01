@@ -63,6 +63,11 @@ local function register(name, d)
 			local obj = self.object
 			local pos = obj:get_pos()
 			if not self.placed and not players_near(pos, 80) then obj:remove() return end
+			if self.placed and d.npc and not players_near(pos, 48) then
+				obj:set_velocity({x = 0, y = math.max(obj:get_velocity().y, -8), z = 0})
+				self.t = -1.75 -- look again in two seconds
+				return
+			end
 			self.turn, self.cool, self.scared = self.turn - step, self.cool - step, self.scared - step
 			if self.placed and d.npc and afcraft.life and afcraft.life.step(self, pos, step) then return end
 			local speed = d.speed

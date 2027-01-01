@@ -67,6 +67,7 @@ for _, w in ipairs(afcraft.woods) do
 			local p2 = core.dir_to_facedir(placer:get_look_dir())
 			core.set_node(pos, {name = item .. "_bottom_closed", param2 = p2})
 			core.set_node(top, {name = item .. "_top_closed", param2 = p2})
+			afcraft.guests.mark(pos, name); afcraft.guests.mark(top, name)
 			if not core.is_creative_enabled(name) then stack:take_item() end
 			return stack
 		end})
@@ -85,6 +86,13 @@ node("chest", "Chest", "build", {tiles = {"af_chest_top.png", "af_chest_top.png"
 		meta:set_string("formspec", "formspec_version[4]size[10.75,11]label[0.5,0.5;Chest]" ..
 			"list[context;main;0.5,0.9;8,4;]list[current_player;main;0.5,6;8,4;]listring[context;main]listring[current_player;main]")
 	end,
+	-- a visitor may only open up chests they put down themselves
+	allow_metadata_inventory_put = function(pos, _, _, stack, player)
+		return afcraft.guests.owns(pos, player:get_player_name()) and stack:get_count() or 0 end,
+	allow_metadata_inventory_take = function(pos, _, _, stack, player)
+		return afcraft.guests.owns(pos, player:get_player_name()) and stack:get_count() or 0 end,
+	allow_metadata_inventory_move = function(pos, _, _, _, _, count, player)
+		return afcraft.guests.owns(pos, player:get_player_name()) and count or 0 end,
 	can_dig = function(pos) return core.get_meta(pos):get_inventory():is_empty("main") end})
 core.register_craft({output = "afcraft:chest", recipe = {{P, P, P}, {P, "", P}, {P, P, P}}})
 

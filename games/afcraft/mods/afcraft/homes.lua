@@ -106,7 +106,7 @@ local function act(player, pos, what)
 	if not t then return end
 	if what == "go_home" then return select(2, go_home(player)) end
 	local owner = meta:get_string("owner")
-	if (owner ~= "" and owner ~= name) or core.is_protected(pos, name) then return "This home is not yours." end
+	if (owner ~= "" and owner ~= name) or not afcraft.guests.may_join(name) then return "This home is not yours." end
 	local note
 	if what == "rent" and meta:get_string("tenant") == "" then
 		local role = ROLES[math.random(#ROLES)]

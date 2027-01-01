@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18
+
+- Huge buildings go up a slice at a time instead of in one long freeze.
+- People with no player within 48 blocks stand still and think only every two seconds.
+- Quests: king, queen, chef, butler, guard, police and neighbours ask for things and pay coins, once a day each.
+- Visitors: by default friends can build, and break only what they built. The host can change this in Settings, People. Visitors cannot empty the host's chests or take the host's vehicles unless allowed to change anything.
+
 ## 0.17
 
 - Much lighter on the computer: the corner map is redrawn far less often and costs a fraction of before, the leftover-snow search runs less often, and gentler graphics defaults are applied once.

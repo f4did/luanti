@@ -246,6 +246,7 @@ for _, b in ipairs(BEDS) do
 			end
 			core.set_node(pos, {name = item, param2 = p2})
 			core.set_node(head, {name = "afcraft:bed_head" .. suffix, param2 = p2})
+			afcraft.guests.mark(pos, name); afcraft.guests.mark(head, name)
 			core.sound_play("af_place", {pos = pos, gain = 0.5}, true)
 			if not core.is_creative_enabled(name) then stack:take_item() end
 			return stack

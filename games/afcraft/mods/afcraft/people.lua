@@ -209,7 +209,8 @@ local function serve(role, self, player)
 		end
 	else
 		local lines = LINES[role] or {"Hello!"}
-		say(name, lines[math.random(#lines)])
+		local line = lines[math.random(#lines)]
+		if not afcraft.quests.offer(role, player, self.object, line) then say(name, line) end
 	end
 end
 

@@ -167,6 +167,10 @@ local function show(name, which)
 		heading(fs, 5.55, "Fill the place around you with visitors")
 		choice(fs, 0.5, 5.85, 3.6, "fill_6", "Add 6"); choice(fs, 4.2, 5.85, 3.6, "fill_14", "Add 14")
 		fs[#fs + 1] = "label[0.5,7.1;Hold Sneak and hit someone to send them away.]"
+		heading(fs, 7.85, "Friends who visit your world can")
+		for i, e in ipairs(afcraft.guests.MODES) do
+			choice(fs, 0.5, 8.15 + (i - 1) * 0.85, 11, "visit_" .. e[1], e[2], afcraft.guests.mode() == e[1])
+		end
 	end
 	core.show_formspec(name, "afcraft:settings", table.concat(fs))
 end
@@ -186,6 +190,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		elseif what == "speed" and boss(name) and tonumber(value) then keep("time_speed", value) changed = true
 		elseif what == "season" and boss(name) and (value == "auto" or by_id[value]) then storage:set_string("season", value) changed = true
 		elseif what == "weather" and boss(name) then storage:set_string("weather", value) changed = true
+		elseif what == "visit" and boss(name) then afcraft.guests.set_mode(value) changed = true
 		elseif what == "busy" and boss(name) then keep("afcraft_busy", value == "on" and "true" or "false") changed = true
 		elseif what == "animals" and boss(name) then keep("afcraft_animals", value == "on" and "true" or "false") changed = true
 		elseif what == "fill" and boss(name) and tonumber(value) then
