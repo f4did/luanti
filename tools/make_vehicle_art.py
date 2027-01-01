@@ -37,12 +37,33 @@ def lights(w, z0, z1, y):
     return [(-w, y, z1, -w+.2, y+.14, z1+.03, 'lamp'), (w-.2, y, z1, w, y+.14, z1+.03, 'lamp'),
             (-w, y, z0-.03, -w+.2, y+.14, z0, 'red'), (w-.2, y, z0-.03, w, y+.14, z0, 'red')]
 
-def car(name, body, roof, extra=()):
-    model(name, [(-.7,.22,-1.2,.7,.72,1.2,body), (-.62,.72,-.7,.62,1.18,.35,'glass'), (-.66,1.18,-.74,.66,1.3,.4,roof),
-                 (-.66,.72,-.74,-.58,1.2,-.64,body), (.58,.72,-.74,.66,1.2,-.64,body)] + wheels(.68, (-.75,.75)) + lights(.66,-1.2,1.2,.45) + list(extra))
+def seat(x, z, y=.28, col='brown'):
+    return [(x-.2,y,z-.2,x+.2,y+.13,z+.18,col), (x-.2,y+.13,z-.28,x+.2,y+.68,z-.18,col), (x-.1,y+.68,z-.27,x+.1,y+.84,z-.2,col)]
+def helm(x, y, z, r=.17):
+    return [(x-r,y+r-.04,z,x+r,y+r,z+.05,'black'), (x-r,y-r,z,x+r,y-r+.04,z+.05,'black'), (x-r,y-r,z,x-r+.04,y+r,z+.05,'black'),
+            (x+r-.04,y-r,z,x+r,y+r,z+.05,'black'), (x-.04,y-.04,z,x+.04,y+.04,z+.08,'silver'), (x-.02,y-.02,z,x+.02,y+.02,z+.3,'black')]
+def cabin(hw, z0, z1, body, roof=None, rows=(-.55,), waist=.72, top=1.35, floor=.22, posts=2):
+    b = [(-hw,floor,z0,hw,floor+.08,z1,'black'), (-hw,floor,z0,-hw+.08,waist,z1,body), (hw-.08,floor,z0,hw,waist,z1,body),
+         (-hw,floor,z0,hw,waist,z0+.08,body), (-hw,floor,z1-.08,hw,waist,z1,body),
+         (-hw+.06,waist-.08,z1-.28,hw-.06,waist+.12,z1-.06,'black'), (-.1,waist+.12,z1-.22,.1,waist+.19,z1-.12,'silver')]
+    b += helm(0, waist+.13, z1-.36, .13)
+    b += seat(0, rows[0], floor+.08)
+    for z in rows[1:]:
+        b += seat(-hw*.5, z, floor+.08) + seat(hw*.5, z, floor+.08)
+    for x in (-hw, hw-.06):
+        b += [(x,waist,z1-.06,x+.06,top,z1,body)]
+        for i in range(posts):
+            z = z0 + (z1-z0-.5) * i / max(1, posts-1)
+            b.append((x,waist,z,x+.06,top,z+.07,body))
+    if roof:
+        b += [(-hw-.02,top,z0-.02,hw+.02,top+.1,z1+.02,roof), (-.12,top-.04,-.12,.12,top,.12,'lamp')]
+    return b
+def car(name, body, roof, extra=(), rows=(-.15,-.8), top=1.45):
+    model(name, cabin(.68, -1.15, .75, body, roof, rows, top=top, posts=3)
+          + [(-.7,.22,.75,.7,.72,1.2,body), (-.7,.22,-1.2,.7,.72,-1.15,body)] + wheels(.68, (-.75,.75)) + lights(.66,-1.2,1.2,.45) + list(extra))
 car('sedan', 'blue', 'blue')
-car('taxi', 'yellow', 'yellow', [(-.22,1.3,-.3,.22,1.5,0,'white')])
-car('police_car', 'white', 'black', [(-.4,1.3,-.3,0,1.45,-.05,'red'), (0,1.3,-.3,.4,1.45,-.05,'blue'), (-.71,.4,-.6,.71,.56,.6,'blue')])
+car('taxi', 'yellow', 'yellow', [(-.22,1.55,-.3,.22,1.75,0,'white')])
+car('police_car', 'white', 'black', [(-.4,1.55,-.3,0,1.7,-.05,'red'), (0,1.55,-.3,.4,1.7,-.05,'blue'), (-.71,.4,-.6,.71,.56,.6,'blue')])
 model('sports_car', [(-.75,.2,-1.25,.75,.56,1.3,'red'), (-.6,.56,-.6,.6,.92,.25,'glass'), (-.62,.92,-.5,.62,1.0,.1,'black'),
     (-.7,.7,-1.25,.7,.78,-1.0,'black'), (-.6,.56,-1.2,-.5,.7,-1.05,'black'), (.5,.56,-1.2,.6,.7,-1.05,'black'), (-.12,.561,.3,.12,.57,1.3,'white')]
     + wheels(.74, (-.82,.85), .24) + lights(.72,-1.25,1.3,.34))
@@ -55,9 +76,14 @@ model('truck', [(-.75,.45,-1.7,.75,.65,1.6,'black'), (-.75,.65,.5,.75,1.7,1.6,'o
 model('fire_truck', [(-.78,.4,-1.8,.78,1.3,1.0,'red'), (-.78,.4,1.0,.78,1.75,1.8,'red'), (-.72,1.15,1.65,.72,1.6,1.83,'glass'),
     (-.45,1.3,-1.7,-.35,1.55,.9,'silver'), (.35,1.3,-1.7,.45,1.55,.9,'silver')] + [(-.4,1.45,z,.4,1.52,z+.08,'silver') for z in (-1.5,-1.0,-.5,0,.5)]
     + [(-.3,1.75,1.2,.3,1.9,1.5,'blue'), (-.79,.7,-1.7,.79,.85,.9,'white')] + wheels(.78, (-1.25,-.55,1.2), .32) + lights(.72,-1.8,1.8,.55))
-model('bus', [(-.8,.4,-2.2,.8,.95,2.2,'cyan'), (-.78,.95,-2.18,.78,1.55,2.18,'glass'), (-.8,1.55,-2.2,.8,1.95,2.2,'white')]
-    + [(x-.04,.95,z-.05,x+.04,1.55,z+.05,'cyan') for x in (-.77,.77) for z in (-2.1,-1.2,-.3,.6,1.5,2.1)]
-    + wheels(.8, (-1.5,1.5), .32) + lights(.76,-2.2,2.2,.55))
+def bus(name, low, high, z=2.2, extra=()):
+    rows = [z-1.0] + [z-1.9-.7*i for i in range(int((2*z-2.2)/.7))]
+    model(name, cabin(.8, -z, z, low, high, rows, waist=.95, top=1.9, floor=.35, posts=6)
+          + wheels(.8, (-z+.7,z-.7), .32) + lights(.76,-z,z,.55) + list(extra))
+bus('bus', 'cyan', 'white')
+bus('school_bus', 'yellow', 'yellow', 2.2, [(-.81,.62,-2.2,.81,.72,2.2,'black'), (-.3,2.0,2.0,.3,2.15,2.2,'red')])
+bus('double_decker', 'red', 'red', 2.4, [(-.8,2.0,-2.4,.8,2.4,2.4,'red'), (-.79,2.4,-2.38,.79,2.95,2.38,'glass'), (-.82,2.95,-2.42,.82,3.08,2.42,'red')]
+    + [(x-.04,2.4,z-.05,x+.04,2.95,z+.05,'red') for x in (-.79,.79) for z in (-2.35,-1.4,-.45,.5,1.45,2.35)])
 model('kart', [(-.45,.15,-.7,.45,.3,.75,'purple'), (-.25,.3,-.6,.25,.75,-.4,'black'), (-.04,.3,.25,.04,.6,.32,'silver'), (-.18,.56,.2,.18,.64,.3,'black')]
     + wheels(.55, (-.5,.55), .18))
 model('boat', [(-.65,0,-1.1,.65,.18,1.0,'brown'), (-.8,.18,-1.1,-.65,.55,1.0,'brown'), (.65,.18,-1.1,.8,.55,1.0,'brown'), (-.65,.18,-1.25,.65,.55,-1.1,'brown'),
@@ -120,14 +146,72 @@ model('ufo', [(-2.0,.6,-1.2,2.0,.95,1.2,'silver'), (-1.2,.6,-2.0,1.2,.95,2.0,'si
     + [(x-.12,.7,z-.12,x+.12,.86,z+.12,c) for (x,z,c) in ((2.0,0,'green'),(-2.0,0,'green'),(0,2.0,'pink'),(0,-2.0,'pink'),(1.5,1.5,'yellow'),(-1.5,-1.5,'yellow'),(1.5,-1.5,'yellow'),(-1.5,1.5,'yellow'))])
 
 # the lift cabin (0.19): stands in the shaft and really moves
-cabin = [(-.48,0,-.48,.48,.08,.48,'grey'), (-.5,2.25,-.5,.5,2.38,.5,'grey'), (-.2,2.2,-.2,.2,2.25,.2,'lamp')]
-cabin += [(x,0,z,x+.07,2.3,z+.07,'silver') for x in (-.49,.42) for z in (-.49,.42)]
-cabin += [(-.48,.08,-.48,-.45,.9,.42,'silver'), (.45,.08,-.48,.48,.9,.42,'silver'), (-.42,.08,-.48,.42,.9,-.45,'silver'),
+liftcar = [(-.48,0,-.48,.48,.08,.48,'grey'), (-.5,2.25,-.5,.5,2.38,.5,'grey'), (-.2,2.2,-.2,.2,2.25,.2,'lamp')]
+liftcar += [(x,0,z,x+.07,2.3,z+.07,'silver') for x in (-.49,.42) for z in (-.49,.42)]
+liftcar += [(-.48,.08,-.48,-.45,.9,.42,'silver'), (.45,.08,-.48,.48,.9,.42,'silver'), (-.42,.08,-.48,.42,.9,-.45,'silver'),
           (-.48,.9,-.42,-.47,2.25,.42,'glass'), (.47,.9,-.42,.48,2.25,.42,'glass'), (-.42,.9,-.48,.42,2.25,-.47,'glass'),
           (.38,1.0,-.44,.41,1.25,-.34,'black'), (.37,1.16,-.42,.38,1.2,-.36,'yellow'), (.37,1.06,-.42,.38,1.1,-.36,'yellow')]
-model('lift_car', cabin)
-model('lift_car_shut', cabin + [(-.42,.08,.44,-.01,2.25,.47,'glass'), (.01,.08,.44,.42,2.25,.47,'glass'),
+model('lift_car', liftcar)
+model('lift_car_shut', liftcar + [(-.42,.08,.44,-.01,2.25,.47,'glass'), (.01,.08,.44,.42,2.25,.47,'glass'),
     (-.02,.08,.45,.02,2.25,.48,'silver'), (-.42,1.05,.47,.42,1.1,.49,'silver')])
+
+# 0.20: many more vehicles, all with seats and controls you can see
+def bike(name, col, r, extra=()):
+    model(name, wheels(.0, (-.62,.62), r) + [(-.08,r,-.6,.08,r+.14,.55,col), (-.15,r+.2,-.42,.15,r+.3,.02,'black'),
+        (-.04,r,.5,.04,.95,.58,'silver'), (-.34,.92,.48,.34,.99,.56,'black'), (-.07,.78,.56,.07,.9,.64,'lamp'), (-.06,r+.14,-.4,.06,r+.2,0,col)] + list(extra))
+bike('bicycle', 'green', .3)
+bike('motorbike', 'red', .3, [(-.18,.38,-.25,.18,.62,.3,'black'), (-.17,.56,.05,.17,.76,.38,'red'), (.18,.2,-.75,.26,.3,0,'silver')])
+bike('scooter', 'cyan', .22, [(-.2,.22,.25,.2,.86,.46,'cyan'), (-.2,.22,-.7,.2,.5,-.2,'cyan'), (-.18,.14,-.2,.18,.22,.3,'black')])
+model('auto_rickshaw', cabin(.6, -.9, .45, 'yellow', 'yellow', (-.05,-.62), waist=.62, top=1.45)
+    + [(-.3,.22,.45,.3,.85,.8,'green'), (-.61,.22,-.9,.61,.36,.45,'green'), (-.12,.65,.79,.12,.8,.82,'lamp')]
+    + wheels(.62, (-.6,), .24) + wheels(.0, (.78,), .24))
+model('convertible', cabin(.7, -1.1, .55, 'pink', None, (-.15,-.75)) + [(-.72,.22,.55,.72,.72,1.3,'pink'), (-.72,.22,-1.3,.72,.72,-1.1,'pink'),
+    (-.66,.72,.5,.66,.98,.54,'glass'), (-.7,.98,.49,.7,1.03,.56,'silver')] + wheels(.72, (-.8,.85)) + lights(.68,-1.3,1.3,.45))
+model('supercar', cabin(.72, -.75, .45, 'orange', None, (-.2,), waist=.56) + [(-.76,.16,.45,.76,.46,1.4,'orange'), (-.76,.16,-1.35,.76,.62,-.75,'orange'),
+    (-.78,.9,-1.38,.78,.97,-1.1,'black'), (-.6,.62,-1.3,-.5,.9,-1.15,'black'), (.5,.62,-1.3,.6,.9,-1.15,'black'), (-.66,.56,.4,.66,.78,.44,'glass'),
+    (-.2,.461,.5,.2,.47,1.4,'black')] + wheels(.76, (-.85,.95), .24) + lights(.72,-1.35,1.4,.3))
+car('limousine', 'black', 'black', rows=(.0,-.75), top=1.5)
+model('limousine', cabin(.72, -2.2, .9, 'black', 'black', (.3,-.5,-1.2,-1.85), top=1.5, posts=5)
+    + [(-.74,.22,.9,.74,.72,1.9,'black'), (-.74,.22,-2.4,.74,.72,-2.2,'black'), (-.75,.5,-2.4,.75,.56,1.9,'silver')] + wheels(.74, (-1.7,1.4), .3) + lights(.7,-2.4,1.9,.4))
+def van(name, col, trim, extra=()):
+    model(name, cabin(.75, -1.5, .85, col, col, (.25,-.6,-1.2), waist=.85, top=1.75, floor=.3, posts=4)
+          + [(-.76,.3,.85,.76,.85,1.45,col), (-.765,.66,-1.5,.765,.8,1.45,trim)] + wheels(.76, (-1.0,.95), .3) + lights(.72,-1.5,1.45,.5) + list(extra))
+van('van', 'silver', 'blue')
+van('ambulance', 'white', 'red', [(-.4,1.85,.2,0,2.02,.5,'red'), (0,1.85,.2,.4,2.02,.5,'blue'), (.751,1.0,-.9,.77,1.6,-.7,'red'), (.751,1.2,-1.1,.77,1.4,-.5,'red'),
+    (-.77,1.0,-.9,-.751,1.6,-.7,'red'), (-.77,1.2,-1.1,-.751,1.4,-.5,'red')])
+van('ice_cream_van', 'pink', 'white', [(-.2,1.85,-.9,.2,2.15,-.5,'brown'), (-.28,2.15,-.98,.28,2.55,-.42,'white'), (-.18,2.55,-.88,.18,2.8,-.52,'pink')])
+model('tractor', [(-.4,.55,-.5,.4,.75,.4,'red'), (-.35,.55,.4,.35,1.05,1.3,'red'), (-.3,1.05,1.0,-.18,1.7,1.12,'black'), (-.55,.75,-.9,-.4,1.1,-.1,'red'),
+    (.4,.75,-.9,.55,1.1,-.1,'red'), (-.3,.75,.35,.3,1.0,.42,'black'), (-.06,.9,.2,.06,1.25,.28,'black')] + seat(0,-.35,.75,'black') + helm(0,1.25,.2)
+    + wheels(.66, (-.55,), .52) + wheels(.52, (1.0,), .3))
+model('garbage_truck', cabin(.78, .55, 1.7, 'green', 'green', (.9,), waist=1.0, top=1.9, floor=.45) + [(-.82,.5,-1.8,.82,1.9,.45,'green'),
+    (-.84,.9,-1.8,.84,1.05,.45,'yellow'), (-.5,1.9,-1.5,.5,2.0,-.2,'black')] + wheels(.8, (-1.25,-.55,1.15), .32) + lights(.74,-1.8,1.7,.6))
+model('racing_car', [(-.28,.16,-1.0,.28,.48,.8,'blue'), (-.16,.16,.8,.16,.38,1.5,'blue'), (-.75,.14,1.4,.75,.2,1.65,'white'), (-.7,.7,-1.35,.7,.78,-1.05,'white'),
+    (-.5,.2,-1.25,-.42,.7,-1.15,'black'), (.42,.2,-1.25,.5,.7,-1.15,'black'), (-.28,.48,-1.0,.28,.72,-.62,'blue')] + seat(0,-.2,.2,'black') + helm(0,.62,.22,.12)
+    + wheels(.62, (-.85,.95), .28))
+model('monster_truck', cabin(.75, -.7, .5, 'purple', 'purple', (-.2,), waist=1.55, top=2.25, floor=1.0) + [(-.75,1.0,.5,.75,1.5,1.35,'purple'),
+    (-.75,1.0,-1.35,.75,1.4,-.7,'purple'), (-.5,.6,-1.0,.5,1.0,1.0,'black')] + wheels(1.0, (-.95,.95), .62) + lights(.7,-1.35,1.35,1.2))
+def boat(name, hull, trim, hw, z0, z1, extra=()):
+    model(name, [(-hw,0,z0,hw,.28,z1,hull), (-hw*.65,.04,z1,hw*.65,.28,z1+.5,hull), (-hw*.3,.08,z1+.5,hw*.3,.28,z1+.9,hull),
+        (-hw,.28,z0,-hw+.1,.5,z1,trim), (hw-.1,.28,z0,hw,.5,z1,trim), (-hw,.28,z0,hw,.5,z0+.1,trim), (-hw*.5,.28,z1-.1,hw*.5,.55,z1,trim),
+        (-.2,.3,z0-.3,.2,.62,z0,'black')] + seat(0,-.2,.22,'white') + helm(0,.74,.3) + [(-.18,.28,.32,.18,.7,.45,trim)] + list(extra))
+boat('speedboat', 'white', 'red', .7, -1.4, .9, [(-.5,.55,.85,.5,.9,.89,'glass')] + seat(-.35,-.9,.22,'white') + seat(.35,-.9,.22,'white'))
+boat('jet_ski', 'yellow', 'black', .35, -.8, .5)
+boat('yacht', 'white', 'blue', 1.3, -3.0, 2.2, [(-1.0,.5,-2.7,1.0,.58,-1.2,'brown'), (-1.0,1.9,-2.7,1.0,2.0,-.6,'white')]
+    + [(x,.5,z,x+.08,1.9,z+.08,'silver') for x in (-1.0,.92) for z in (-2.7,-.7)] + seat(-.6,-2.0,.28,'white') + seat(.6,-2.0,.28,'white')
+    + [(-.9,.5,1.2,.9,.62,2.0,'silver'), (-.05,2.0,-1.6,.05,2.8,-1.5,'silver'), (-.05,2.5,-2.1,.05,2.8,-1.6,'red')])
+plane('cargo_plane', 'olive', 'grey', 'olive', 1.3, 8.0, 7.5, 2.5, engines(2.8) + engines(5.0), windows=True)
+plane('supersonic', 'white', 'white', 'red', .55, 9.0, 3.0, 1.6, engines(1.2, .35, -4.5) + [(-2.2,.76,-4.4,2.2,.88,-2.0,'white'), (-1.4,.76,-2.0,1.4,.88,-.6,'white')], windows=True)
+plane('glider', 'white', 'cyan', 'red', .36, 3.2, 5.5, 1.15)
+plane('stunt_plane', 'purple', 'yellow', 'pink', .45, 2.6, 2.4, 1.3, prop(2.6*.72) + [(-2.0,1.8,-.3,2.0,1.9,.7,'yellow'), (-1.4,.9,0,-1.32,1.8,.08,'black'), (1.32,.9,0,1.4,1.8,.08,'black')])
+model('rescue_helicopter', [(-.7,.35,-.7,.7,.5,.9,'red'), (-.7,.5,-.7,.7,1.8,-.55,'red'), (-.7,.5,-.55,-.62,.8,.9,'white'), (.62,.5,-.55,.7,.8,.9,'white'),
+    (-.62,.5,.8,.62,.75,1.15,'red'), (-.7,.8,.82,-.62,1.8,.9,'silver'), (.62,.8,.82,.7,1.8,.9,'silver'), (-.72,1.8,-.72,.72,1.92,.92,'white'),
+    (-.18,.8,-2.6,.18,1.15,-.7,'red'), (-.06,1.15,-2.6,.06,1.8,-2.3,'white'), (-.1,1.92,0,.1,2.15,.2,'grey'), (-2.4,2.15,0,2.4,2.21,.2,'black'),
+    (-.1,2.15,-2.3,.1,2.21,2.5,'black'), (-.75,0,-.8,-.65,.1,1.1,'black'), (.65,0,-.8,.75,.1,1.1,'black'), (-.72,.1,-.2,-.66,.4,-.1,'black'), (.66,.1,-.2,.72,.4,-.1,'black')]
+    + seat(0,0,.5,'black') + helm(0,1.0,.55))
+def hull(col, y, hw, z0, z1): return [(-hw,y,z0,hw,y+.5,z1,col), (-hw*.75,y+.5,z0+.4,hw*.75,y+.85,z1-.4,col), (-hw*.75,y-.35,z0+.4,hw*.75,y,z1-.4,col)]
+model('airship', hull('silver', 4.2, 1.6, -3.6, 3.6) + [(-1.0,4.4,3.6,1.0,4.9,4.4,'silver'), (-.08,3.9,-4.6,.08,5.9,-3.4,'red'), (-1.8,4.4,-4.6,1.8,4.55,-3.4,'red'),
+    (-1.61,4.35,-2.0,1.61,4.55,2.0,'blue')] + [(x,1.2,z,x+.06,3.9,z+.06,'black') for x in (-.7,.64) for z in (-1.0,.9)]
+    + cabin(.75, -1.1, 1.0, 'brown', None, (-.1,-.7), waist=.65, top=1.2, floor=0))
 
 # rails: straight, curve, junction, crossing
 def rail(name, arms, curve=False):
@@ -171,6 +255,8 @@ def icon(name, body, kind='car'):
     def wheel(x, y=12): d.ellipse((x-2, y-2, x+2, y+2), fill=k); d.point((x,y), fill=COL['silver']+(255,))
     if kind == 'boat':
         d.polygon([(1,8),(15,8),(12,13),(3,13)], fill=c); d.line((8,2,8,8), fill=k); d.polygon([(9,2),(13,7),(9,7)], fill=COL['white']+(255,))
+    elif kind == 'bike':
+        wheel(3, 11); wheel(12, 11); d.line((3,11,7,7), fill=c, width=2); d.line((7,7,12,11), fill=c, width=2); d.line((12,11,11,5), fill=k); d.line((9,5,13,5), fill=k); d.line((5,6,8,6), fill=k)
     elif kind == 'heli':
         d.line((1,3,15,3), fill=k); d.line((9,3,9,6), fill=k); d.ellipse((6,5,14,12), fill=c); d.rectangle((11,6,13,9), fill=g)
         d.line((1,8,7,8), fill=c, width=2); d.line((1,6,1,10), fill=c); d.line((6,14,14,14), fill=k)
@@ -199,5 +285,10 @@ for n, col, kd in (('sedan','blue','car'), ('sports_car','red','car'), ('taxi','
                    ('helicopter','green','heli'), ('train','red','train'),
                    ('prop_plane','red','plane'), ('biplane','yellow','plane'), ('private_jet','white','plane'), ('airliner','blue','plane'),
                    ('fighter_jet','grey','plane'), ('seaplane','orange','plane'), ('rocket_plane','silver','plane'), ('paper_plane','white','plane'),
-                   ('balloon','red','balloon'), ('ufo','silver','ufo')):
+                   ('balloon','red','balloon'), ('ufo','silver','ufo'),
+                   ('bicycle','green','bike'), ('motorbike','red','bike'), ('scooter','cyan','bike'), ('auto_rickshaw','yellow','car'), ('convertible','pink','car'),
+                   ('supercar','orange','car'), ('limousine','black','long'), ('van','silver','long'), ('ambulance','white','long'), ('ice_cream_van','pink','long'),
+                   ('school_bus','yellow','long'), ('double_decker','red','long'), ('tractor','red','truck'), ('garbage_truck','green','truck'), ('racing_car','blue','car'),
+                   ('monster_truck','purple','truck'), ('speedboat','white','boat'), ('jet_ski','yellow','boat'), ('yacht','blue','boat'), ('cargo_plane','olive','plane'),
+                   ('supersonic','white','plane'), ('glider','cyan','plane'), ('stunt_plane','purple','plane'), ('rescue_helicopter','red','heli'), ('airship','silver','balloon')):
     icon(n, col, kd)

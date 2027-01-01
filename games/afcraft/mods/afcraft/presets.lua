@@ -526,6 +526,7 @@ local function place(name, id, done)
 					meta:set_string("text", s.text); meta:set_string("infotext", s.text)
 				end
 			end
+			for _, t in ipairs(c.traffic or {}) do afcraft.traffic.add(t, world) end
 			if c.village then afcraft.add_village(world(unpack(c.village))) end
 			for _, e in ipairs(c.entities or {}) do
 				local at = world(e[1], e[2], e[3])

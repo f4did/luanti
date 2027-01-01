@@ -7,7 +7,10 @@ local rider_of = {} -- player name -> vehicle entity
 -- the character sits with its legs forward; this puts its hips on the seat (tenths of a block)
 local SEAT = -1
 -- under a roof the rider sits lower, so the head stays inside (resizing the player hides them)
-local LOW = {sedan = -6, taxi = -6, police_car = -6, sports_car = -8, bus = -1, truck = -2, fire_truck = -2, helicopter = -4, train = -3,
+local LOW = {bicycle = 0, motorbike = 0, scooter = -1, auto_rickshaw = -5, convertible = -5, supercar = -6, limousine = -5,
+	van = -3, ambulance = -3, ice_cream_van = -3, school_bus = -2, double_decker = -2, tractor = 2, garbage_truck = 0, racing_car = -6,
+	monster_truck = 4, speedboat = -4, jet_ski = -3, yacht = -3, cargo_plane = 17, supersonic = 8, glider = 3, stunt_plane = 5,
+	rescue_helicopter = -2, airship = -5, sedan = -6, taxi = -6, police_car = -6, sports_car = -8, bus = -1, truck = -2, fire_truck = -2, helicopter = -4, train = -3,
 	-- in a plane you sit in the open cockpit on top
 	prop_plane = 7, biplane = 6, private_jet = 9, airliner = 15, fighter_jet = 5, seaplane = 7, rocket_plane = 7,
 	paper_plane = -1, balloon = -6, ufo = 2}
@@ -86,7 +89,8 @@ local function vehicle_item(kind, label, recipe, on_rail)
 			end
 			return stack
 		end})
-	if recipe then core.register_craft({output = "afcraft:" .. kind, recipe = recipe}) end
+	if recipe then core.register_craft({type = recipe.shapeless and "shapeless" or "shaped", output = "afcraft:" .. kind,
+		recipe = recipe.shapeless or recipe}) end
 end
 
 ---------------------------------------------------------------- road, water and air
@@ -118,6 +122,31 @@ local FLEET = {
 	{"paper_plane", "Giant Paper Plane", 13, 4, 2.2, 0.9, 0.9, {{W, "", ""}, {W, W, ""}, {W, "", ""}}, plane = 5},
 	{"balloon", "Hot Air Balloon", 5, 2, 1.0, 0.9, 2.0, {{"afcraft:dye_red", "afcraft:dye_yellow", "afcraft:dye_blue"}, {I, "", I}, {"", W, ""}}, air = true},
 	{"ufo", "Flying Saucer", 22, 9, 2.6, 1.2, 1.2, {{"", G, ""}, {I, "afcraft:dye_cyan", I}, {"", I, ""}}, air = true},
+	{"bicycle", "Bicycle", 7, 4, 3.0, 0.4, 1.0, {{"", I, ""}, {I, "afcraft:stick", I}}},
+	{"motorbike", "Motorbike", 20, 12, 2.8, 0.4, 1.0, {shapeless = {"afcraft:bicycle", "afcraft:coal"}}},
+	{"scooter", "Scooter", 12, 8, 3.0, 0.4, 1.0, {shapeless = {"afcraft:bicycle", "afcraft:iron_ingot"}}},
+	{"auto_rickshaw", "Auto Rickshaw", 9, 6, 3.0, 0.65, 1.6, {shapeless = {"afcraft:scooter", "afcraft:dye_yellow"}}},
+	{"convertible", "Convertible", 16, 9, 2.5, 0.75, 1.1, {shapeless = {"afcraft:sedan", "afcraft:dye_white"}}},
+	{"supercar", "Super Car", 24, 14, 2.6, 0.75, 1.0, {shapeless = {"afcraft:sports_car", "afcraft:dye_yellow"}}},
+	{"limousine", "Limousine", 12, 5, 1.5, 0.8, 1.6, {shapeless = {"afcraft:sedan", "afcraft:dye_black"}}},
+	{"van", "Van", 11, 5, 2.0, 0.8, 1.9, {shapeless = {"afcraft:sedan", "afcraft:iron_ingot"}}},
+	{"ambulance", "Ambulance", 15, 7, 2.0, 0.8, 2.0, {shapeless = {"afcraft:van", "afcraft:dye_red"}}},
+	{"ice_cream_van", "Ice Cream Van", 8, 4, 2.0, 0.8, 2.0, {shapeless = {"afcraft:van", "afcraft:dye_white"}}},
+	{"school_bus", "School Bus", 9, 3, 1.3, 0.8, 2.0, {shapeless = {"afcraft:bus", "afcraft:dye_yellow"}}},
+	{"double_decker", "Double Decker Bus", 8, 3, 1.2, 0.85, 3.1, {shapeless = {"afcraft:bus", "afcraft:dye_red"}}},
+	{"tractor", "Tractor", 6, 3, 2.0, 0.75, 1.6, {shapeless = {"afcraft:jeep", "afcraft:iron_ingot"}}},
+	{"garbage_truck", "Garbage Truck", 7, 3, 1.4, 0.85, 2.0, {shapeless = {"afcraft:truck", "afcraft:iron_ingot"}}},
+	{"racing_car", "Formula Racer", 30, 16, 2.8, 0.65, 0.9, {shapeless = {"afcraft:sports_car", "afcraft:dye_blue"}}},
+	{"monster_truck", "Monster Truck", 13, 8, 2.0, 1.1, 2.3, {shapeless = {"afcraft:jeep", "afcraft:dye_black"}}},
+	{"speedboat", "Speed Boat", 18, 9, 2.2, 0.75, 0.8, {shapeless = {"afcraft:boat", "afcraft:iron_ingot"}}, water = true},
+	{"jet_ski", "Jet Ski", 15, 10, 3.0, 0.45, 0.8, {shapeless = {"afcraft:boat", "afcraft:dye_yellow"}}, water = true},
+	{"yacht", "Yacht", 10, 3, 1.2, 1.3, 1.6, {shapeless = {"afcraft:boat", "afcraft:glass"}}, water = true},
+	{"cargo_plane", "Cargo Plane", 22, 4, 0.9, 1.5, 2.6, {shapeless = {"afcraft:airliner", "afcraft:chest"}}, plane = 12},
+	{"supersonic", "Supersonic Jet", 40, 12, 1.4, 1.0, 1.7, {shapeless = {"afcraft:private_jet", "afcraft:coal"}}, plane = 14},
+	{"glider", "Glider", 14, 4, 1.6, 0.7, 1.2, {shapeless = {"afcraft:paper_plane", "afcraft:glass"}}, plane = 6},
+	{"stunt_plane", "Stunt Plane", 22, 8, 2.6, 0.8, 1.9, {shapeless = {"afcraft:prop_plane", "afcraft:dye_blue"}}, plane = 8},
+	{"rescue_helicopter", "Rescue Helicopter", 16, 7, 2.2, 0.75, 2.1, {shapeless = {"afcraft:helicopter", "afcraft:dye_red"}}, air = true},
+	{"airship", "Airship", 8, 2, 0.9, 1.4, 2.4, {shapeless = {"afcraft:balloon", "afcraft:iron_ingot"}}, air = true},
 }
 
 local function in_water(pos) return core.get_item_group(core.get_node(pos).name, "water") > 0 end
@@ -132,7 +161,7 @@ for _, v in ipairs(FLEET) do
 			visual_size = {x = 1, y = 1}, physical = true, collide_with_objects = true, collisionbox = box,
 			selectionbox = box, use_texture_alpha = true, stepheight = (v.water or v.air) and 0.3 or 1.1, static_save = true, backface_culling = false},
 		on_activate = function(self)
-			self.kind, self.speed = kind, 0
+			self.kind, self.speed, self.flies = kind, 0, v.air
 			self.object:set_armor_groups({immortal = 1})
 		end,
 		get_staticdata = function() return "parked" end,

@@ -35,8 +35,7 @@ function T.wanted(player, i)
 		if m then list[key] = {texture, m[1] * w + m[3] * b, m[2] * h + m[4] * b, size * b, 41} end
 	end
 	local vehicle = afcraft.vehicles.riding(name)
-	local kind = vehicle and vehicle.kind
-	local air = kind == "helicopter" or kind == "balloon" or kind == "ufo"
+	local air = vehicle and vehicle.flies
 	local grow = ({small = 0.75, medium = 1, large = 1.3})[D.options(player).size] or 1
 	if vehicle and not air then
 		local ask = D.read(player, false)
@@ -59,8 +58,6 @@ function T.wanted(player, i)
 end
 
 local huds = {}
-local HIDDEN = {hotbar = false, wielditem = false, healthbar = false, breathbar = false, crosshair = false}
-
 function T.update(player, i)
 	local name = player:get_player_name()
 	local h = huds[name]
@@ -84,17 +81,6 @@ function T.update(player, i)
 	end
 	for key, old in pairs(h.ids) do
 		if not list[key] then player:hud_remove(old.id); h.ids[key] = nil end
-	end
-	-- at the wheel there is no hand and no hotbar
-	local driving = afcraft.vehicles.riding(name) ~= nil
-	if driving and not h.before then
-		h.before = player:hud_get_flags()
-		player:hud_set_flags(HIDDEN)
-	elseif not driving and h.before then
-		local back = {}
-		for k in pairs(HIDDEN) do back[k] = h.before[k] end
-		player:hud_set_flags(back)
-		h.before = nil
 	end
 end
 

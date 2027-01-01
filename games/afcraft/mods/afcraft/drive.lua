@@ -81,12 +81,19 @@ core.register_on_shutdown(restore)
 
 ---------------------------------------------------------------- the dashboard
 local huds = {} -- player name -> {ids, shown values}
+-- at the wheel there is no hand and no hotbar, on PC and phone alike
+local HIDDEN = {hotbar = false, wielditem = false, healthbar = false, breathbar = false, crosshair = false}
 
 local function clear(player)
 	local name = player:get_player_name()
 	local h = huds[name]
 	if not h then return end
 	for _, id in pairs(h.ids) do player:hud_remove(id) end
+	if h.flags then
+		local back = {}
+		for k in pairs(HIDDEN) do back[k] = h.flags[k] end
+		player:hud_set_flags(back)
+	end
 	huds[name] = nil
 	if swapped == name then restore() end
 end
@@ -96,8 +103,9 @@ local function build(player, vehicle)
 	local o, i = D.options(player), info(name)
 	local touch = i and i.touch_controls and i.size
 	if touch and not vehicle.air then swap(player) end
-	local h = {ids = {}, v = {}}
+	local h = {ids = {}, v = {}, flags = player:hud_get_flags()}
 	huds[name] = h
+	player:hud_set_flags(HIDDEN)
 	if o.dash == "off" then return h end
 	local grow = ({small = 0.75, medium = 1, large = 1.3})[o.size] or 1
 	local function image(key, text, position, offset, scale, z)
@@ -130,7 +138,7 @@ function D.update(player)
 	local vehicle = afcraft.vehicles.riding(player:get_player_name())
 	if not vehicle then clear(player) return end
 	local name = player:get_player_name()
-	local v = (vehicle.kind == "helicopter" or vehicle.kind == "balloon" or vehicle.kind == "ufo") and {air = true} or {}
+	local v = vehicle.flies and {air = true} or {}
 	local h = huds[name] or build(player, v)
 	local ask = D.read(player, v.air)
 	local speed = vehicle.speed or (vehicle.engine and vehicle.engine:get_luaentity() and vehicle.engine:get_luaentity().speed) or 0

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.20
+- Walk-in craft: jumbo jet, private jet, cargo plane with vehicles, cruise ship and express train.
+- 24 new vehicles (bikes, auto rickshaw, cars, vans, buses, tractor, racers, boats, planes, airship).
+  Cars and buses now have seats, a dashboard and a steering wheel you can see.
+- Mega City: roads, crossings, lights, nine places, people and cars that drive themselves. Ride along in them.
+- New buildings: bakery, pizza restaurant, arcade, university, water park, fountain square, penthouse tower.
+- On PC too, the hand and hotbar are now hidden while driving, so the pedals are not covered.
+
 ## 0.19
 - Airport: a huge ready-made airport with terminal, control tower, hangar, runway, parked planes and staff.
   Flight desks and pilots fly you to other airports, home, or on a sightseeing circle.
