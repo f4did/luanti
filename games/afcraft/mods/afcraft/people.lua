@@ -92,7 +92,9 @@ end
 local SHOPS = {
 	general = {"General Store", {{"afcraft:torch 8", 3}, {"afcraft:map", 10}, {"afcraft:flask_empty", 2}, {"afcraft:coat", 15},
 		{"afcraft:seeds 4", 2}, {"afcraft:oak_sapling 2", 3}, {"afcraft:glass 8", 6}, {"afcraft:lantern 2", 6}}},
-	food = {"Food Court", {{"afcraft:bread", 3}, {"afcraft:apple", 2}, {"afcraft:cooked_meat", 6}, {"afcraft:flask_full", 3}}},
+	food = {"Food Court", {{"afcraft:bread", 3}, {"afcraft:carrot 3", 2}, {"afcraft:burger", 7}, {"afcraft:pizza", 8},
+		{"afcraft:sandwich", 5}, {"afcraft:cake", 6}, {"afcraft:soda", 3}, {"afcraft:fruit_juice", 4},
+		{"afcraft:milkshake", 5}, {"afcraft:tea", 2}, {"afcraft:cocoa", 3}, {"afcraft:cooked_meat", 6}}},
 	pets = {"Pet Shop", {{"afcraft:pet_dog", 30}, {"afcraft:pet_cat", 25}, {"afcraft:pet_rabbit", 20}, {"afcraft:pet_parrot", 35}}},
 	home = {"Furniture Store", {{"afcraft:bed", 12}, {"afcraft:chair_oak", 4}, {"afcraft:sofa_blue", 10}, {"afcraft:tv", 20},
 		{"afcraft:computer", 25}, {"afcraft:fridge", 18}, {"afcraft:lamp_post", 8}, {"afcraft:pot_red", 3}}},
@@ -167,16 +169,20 @@ end
 
 ---------------------------------------------------------------- the townsfolk
 local ROLES = { -- id, title, shop or nil
-	{"man", "Man"}, {"woman", "Woman"}, {"police", "Police Officer"}, {"policewoman", "Policewoman"}, {"officer", "IAS Officer"},
-	{"doctor", "Doctor"}, {"nurse", "Nurse"}, {"firefighter", "Firefighter"}, {"teacher", "Teacher"}, {"chef", "Chef", "food"},
-	{"shopkeeper", "Shopkeeper", "general"}, {"petkeeper", "Pet Keeper", "pets"},
-	{"banker", "Banker"}, {"farmer", "Farmer"}, {"mason", "Mason"}, {"trader", "Trader"}}
+	{"man", "Man"}, {"woman", "Woman"}, {"police", "Police"}, {"policewoman", "Lady Cop"}, {"officer", "IAS"},
+	{"doctor", "Doctor"}, {"nurse", "Nurse"}, {"firefighter", "Fireman"}, {"teacher", "Teacher"}, {"chef", "Chef", "food"},
+	{"shopkeeper", "Seller", "general"}, {"petkeeper", "Pet Seller", "pets"},
+	{"banker", "Banker"}, {"guard", "Guard"}, {"king", "King"}, {"queen", "Queen"}, {"butler", "Butler"}, {"farmer", "Farmer"}, {"mason", "Mason"}, {"trader", "Trader"}}
 
 local LINES = {
 	man = {"Lovely day for building.", "Have you seen the new mall?"}, woman = {"Hi there! Nice to meet you.", "A sofa makes any house a home."},
 	police = {"Police: All safe here.", "Police: Call me if anyone takes your things."}, firefighter = {"Firefighter: Keep water near your fireplace!", "Firefighter: Ready for anything."},
 }
 LINES.policewoman = LINES.police
+LINES.guard = {"Guard: The castle is safe.", "Guard: None shall pass... except you."}
+LINES.king = {"King: Welcome to my castle!", "King: Stay for the feast tonight."}
+LINES.queen = {"Queen: How lovely to have visitors.", "Queen: Have you seen the gardens?"}
+LINES.butler = {"Butler: Shall I bring some tea?", "Butler: Your room is ready."}
 
 local quiz = {}
 local function ask_question(player, object)
@@ -233,14 +239,14 @@ local function show_people(name, note)
 	local fs = {"formspec_version[6]size[15.4,13.4]style_type[label;font=bold;font_size=+6]label[0.5,0.7;People and pets]" ..
 		"style_type[label;font=normal;font_size=+0]label[0.5,1.3;" .. F(free and "Tap someone to bring them here." or
 		("Inviting costs " .. HIRE .. " coins. You have " .. coins(core.get_player_by_name(name)) .. ".")) ..
-		"  Hold Sneak and hit them to send them away.]"}
+		"  Sneak + hit sends them away.]style_type[button;font_size=-4]"}
 	for i, r in ipairs(ROLES) do
-		local x, y = 0.5 + ((i - 1) % 6) * 2.42, 1.7 + math.floor((i - 1) / 6) * 3.25
-		fs[#fs + 1] = ("image[%f,%f;2.25,3.1;af_card.png;15]image[%f,%f;1.3,2.17;af_portrait_%s.png]button[%f,%f;2.05,0.65;p_%s;%s]"):format(
-			x, y, x + 0.47, y + 0.12, r[1], x + 0.1, y + 2.35, r[1], F(r[2]))
+		local x, y = 0.5 + ((i - 1) % 7) * 2.07, 1.7 + math.floor((i - 1) / 7) * 3.25
+		fs[#fs + 1] = ("image[%f,%f;1.97,3.1;af_card.png;15]image[%f,%f;1.3,2.17;af_portrait_%s.png]button[%f,%f;1.86,0.65;p_%s;%s]"):format(
+			x, y, x + 0.33, y + 0.12, r[1], x + 0.06, y + 2.35, r[1], F(r[2]))
 	end
 	for i, p in ipairs(PETS) do
-		local x = 0.5 + (i - 1) * 2.42
+		local x = 0.5 + (i - 1) * 2.42 -- pets
 		fs[#fs + 1] = ("image[%f,11.45;2.25,1.55;af_card.png;15]image[%f,11.5;0.8,0.8;af_icon_%s.png]button[%f,12.3;2.05,0.6;a_%s;%s]"):format(
 			x, x + 0.72, p[1], x + 0.1, p[1], F(p[2]))
 	end

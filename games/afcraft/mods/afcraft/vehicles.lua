@@ -18,6 +18,9 @@ local function mount(self, player, seat)
 	player:set_eye_offset({x = 0, y = seat + 1, z = 0}, {x = 0, y = 8, z = -10})
 	self.held = true -- ignore the key that was already down
 	self.steer = 0
+	-- start by looking where the vehicle points, so it does not swing away
+	player:set_look_horizontal(self.object:get_yaw())
+	player:set_look_vertical(0.15)
 end
 
 local function dismount(self)
@@ -160,10 +163,28 @@ for _, v in ipairs(FLEET) do
 			local yaw = obj:get_yaw()
 			-- the wheel turns smoothly and springs back
 			local want = (ask.left and 1 or 0) - (ask.right and 1 or 0)
+			-- easy driving: no wheel needed, the vehicle goes where you look
+			local follow = player and afcraft.drive.options(player).mode == "easy" and want == 0 and
+				(v.air or ask.gas or ask.reverse or math.abs(s) > 0.5)
+			if follow then
+				local diff = (player:get_look_horizontal() - yaw + math.pi) % (2 * math.pi) - math.pi
+				if math.abs(diff) > 0.02 then
+					local step = turn * 1.3 * dt * afcraft.drive.sensitivity(player)
+					if not (v.air or v.water) then step = step * math.max(0.25, math.min(1, math.abs(s) / 3)) end
+					yaw = yaw + math.max(-step, math.min(step, diff))
+					obj:set_yaw(yaw)
+				end
+				want = 0
+				self.steer_to = math.max(-1, math.min(1, diff * 2))
+			else
+				self.steer_to = nil
+			end
 			local now = self.steer or 0
 			now = now + math.max(-dt * 4, math.min(dt * 4, want - now))
 			self.steer = now
-			if math.abs(now) > 0.02 then
+			if follow then
+				self.steer = self.steer_to
+			elseif math.abs(now) > 0.02 then
 				local grip = (v.air or v.water) and 1 or math.max(-1, math.min(1, s / 4))
 				local by = now * turn * grip * dt * (player and afcraft.drive.sensitivity(player) or 1)
 				yaw = yaw + by
@@ -331,6 +352,8 @@ core.register_entity("afcraft:train", {
 		if c.sneak and not self.held then dismount(self) end
 		if not c.sneak then self.held = false end
 		local ask = player and afcraft.drive.read(player) or {}
+		if ask.gas and not self.gas_was and self.speed == 0 and not self.to and not next_cell(self.cell, self.dir) then reverse(self) end
+		self.gas_was = ask.gas
 		if ask.brake or ask.hand then self.speed = math.max(0, self.speed - 9 * dt)
 		elseif ask.gas then self.speed = math.min(TOP, self.speed + 4 * dt)
 		elseif ask.reverse then

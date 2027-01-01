@@ -1,6 +1,7 @@
 -- A round corner map drawn by the game, camera views, and nicer light.
 local colors = dofile(core.get_modpath("afcraft") .. "/map_colors.lua")
-local SIZE, SCALE, R = 64, 2, 30 -- pixels across, blocks per pixel, radius of the map in pixels
+local SIZE, SCALE, R = 32, 4, 15 -- pixels across, blocks per pixel, radius of the map in pixels
+local SNAP = 8 -- the map is redrawn only when you cross into another 8 block square
 local state = {}
 
 local by_id = {}
@@ -17,68 +18,43 @@ end
 
 local function pixel(r, g, b, a) return {r = r, g = g, b = b, a = a or 255} end
 
--- the land around, north at the top, as a list of pixels
+-- the land around, north at the top, as a picture. It looks at one column per pixel
+-- and stops at the first thing it meets, so it costs very little.
 local function terrain(center)
 	local half = SIZE / 2 * SCALE
-	local lo = vector.new(center.x - half, center.y - 24, center.z - half)
-	local hi = vector.new(center.x + half, center.y + 24, center.z + half)
-	local vm = core.get_voxel_manip()
-	local emin, emax = vm:read_from_map(lo, hi)
-	local area, data = VoxelArea(emin, emax), vm:get_data()
-	local ignore = core.CONTENT_IGNORE
-	local px, last = {}, {}
+	local get = core.get_node_or_nil
+	local px, last, p = {}, {}, {x = 0, y = 0, z = 0}
+	local top, bottom = center.y + 24, center.y - 48
+	local guess = center.y + 4
 	for row = 0, SIZE - 1 do
 		for col = 0, SIZE - 1 do
 			local dx, dy = col - SIZE / 2 + 0.5, row - SIZE / 2 + 0.5
 			local d = math.sqrt(dx * dx + dy * dy)
-			local p
-			if d > R + 1.9 then p = pixel(0, 0, 0, 0)
-			elseif d > R + 0.7 then p = pixel(46, 40, 84)
-			elseif d > R - 1.3 then p = pixel(255, 255, 255)
-			else
-				local x, z = center.x - half + col * SCALE, center.z + half - 1 - row * SCALE
+			local out = pixel(0, 0, 0, 0)
+			if d <= R + 0.6 then
+				p.x, p.z = center.x - half + col * SCALE + 1, center.z + half - 2 - row * SCALE
 				local r, g, b, h = 52, 56, 92, nil
-				for y = hi.y, lo.y, -1 do
-					local id = data[area:index(x, y, z)]
-					local c = id ~= ignore and colour_of(id)
-					if c then r, g, b, h = c[1], c[2], c[3], y break end
+				-- start just above the last height found, and higher only if that is inside something
+				p.y = math.min(top, guess + 14)
+				local n = get(p)
+				if n and n.name ~= "air" then p.y = top end
+				for y = p.y, bottom, -1 do
+					p.y = y
+					n = get(p)
+					if not n then break end
+					if n.name ~= "air" then
+						local c = colour_of(core.get_content_id(n.name))
+						if c then r, g, b, h = c[1], c[2], c[3], y break end
+					end
 				end
+				if h then guess = h end
 				-- brighter, with light falling from the north
 				local k = 1.12
 				if h and last[col] and h ~= last[col] then k = h > last[col] and 1.3 or 0.94 end
 				last[col] = h
-				p = pixel(math.min(255, math.floor(r * k)), math.min(255, math.floor(g * k)), math.min(255, math.floor(b * k)))
+				out = pixel(math.min(255, math.floor(r * k)), math.min(255, math.floor(g * k)), math.min(255, math.floor(b * k)))
 			end
-			px[row * SIZE + col + 1] = p
-		end
-	end
-	-- a north mark
-	for row = 0, 8 do
-		for col = -4, 4 do
-			local x, y = SIZE / 2 + col, 1 + row
-			local ax = math.abs(col)
-			local letter = row >= 2 and row <= 6 and ax <= 2 and (ax == 2 or col == row - 4)
-			px[y * SIZE + x + 1] = letter and pixel(255, 255, 255) or
-				((col * col + (row - 4) * (row - 4) <= 18) and pixel(46, 40, 84) or px[y * SIZE + x + 1])
-		end
-	end
-	return px
-end
-
--- an arrow in the middle showing which way you look
-local function with_arrow(base, yaw)
-	local px = {}
-	for i = 1, #base do px[i] = base[i] end
-	local fx, fz = -math.sin(yaw), math.cos(yaw)
-	for row = -6, 6 do
-		for col = -6, 6 do
-			local x, z = col, -row
-			local along, side = x * fx + z * fz, math.abs(x * fz - z * fx)
-			local inside = along >= -3.2 and along <= 5 and side <= (5 - along) * 0.55
-			local edge = not inside and along >= -4.4 and along <= 6.4 and side <= (6.4 - along) * 0.55 + 0.6
-			if inside or edge then
-				px[(SIZE / 2 + row) * SIZE + SIZE / 2 + col + 1] = inside and pixel(255, 82, 100) or pixel(255, 255, 255)
-			end
+			px[row * SIZE + col + 1] = out
 		end
 	end
 	return "[png:" .. core.encode_base64(core.encode_png(SIZE, SIZE, px, 6))
@@ -87,7 +63,7 @@ end
 local function hide(player)
 	local s = state[player:get_player_name()]
 	if s and s.image then
-		player:hud_remove(s.image); player:hud_remove(s.text)
+		for _, id in ipairs({s.image, s.ring, s.arrow, s.text}) do player:hud_remove(id) end
 		s.image, s.text, s.key = nil, nil, nil
 	end
 end
@@ -98,24 +74,30 @@ local function update(player)
 	if not s then s = {} state[name] = s end
 	if player:get_meta():get_int("afcraft:no_minimap") == 1 then hide(player) return end
 	local pos = vector.round(player:get_pos())
+	local at = vector.new(math.floor(pos.x / SNAP) * SNAP + SNAP / 2, pos.y, math.floor(pos.z / SNAP) * SNAP + SNAP / 2)
 	local now = core.get_us_time()
-	if not s.base or vector.distance(pos, s.at) >= 3 or now - s.made > 8000000 then
-		s.base, s.at, s.made, s.key = terrain(pos), pos, now, nil
+	-- never more than one redraw in two seconds
+	local moved = not s.at or at.x ~= s.at.x or at.z ~= s.at.z or math.abs(at.y - s.at.y) > 8
+	if not s.base or ((moved or now - s.made > 10000000) and now - s.made > 2000000) then
+		s.base, s.at, s.made = terrain(at), at, now
+		if s.image then player:hud_change(s.image, "text", s.base) end
 	end
 	local turn = math.floor(player:get_look_horizontal() / (math.pi / 8) + 0.5) % 16
 	local label = ("%d, %d, %d"):format(pos.x, pos.y, pos.z)
 	if not s.image then
 		-- well inside the screen, so rounded corners and notches never cut it
-		s.image = player:hud_add({type = "image", position = {x = 1, y = 0}, offset = {x = -104, y = 100},
-			scale = {x = 2.3, y = 2.3}, text = "blank.png", z_index = 50})
+		local function image(text, scale, z)
+			return player:hud_add({type = "image", position = {x = 1, y = 0}, offset = {x = -104, y = 100},
+				scale = {x = scale, y = scale}, text = text, z_index = z})
+		end
+		s.image = image(s.base, 4.6, 50)
+		s.ring = image("af_map_ring.png", 2.3, 51)
+		s.arrow = image("af_map_arrow_" .. turn .. ".png", 2.3, 52)
 		s.text = player:hud_add({type = "text", position = {x = 1, y = 0}, offset = {x = -104, y = 184},
-			text = label, number = 0xFFFFFF, style = 1, z_index = 51})
-		s.key = nil
+			text = label, number = 0xFFFFFF, style = 1, z_index = 53})
+		s.key, s.label = turn, label
 	end
-	if s.key ~= turn then
-		s.key = turn
-		player:hud_change(s.image, "text", with_arrow(s.base, turn * math.pi / 8))
-	end
+	if s.key ~= turn then s.key = turn; player:hud_change(s.arrow, "text", "af_map_arrow_" .. turn .. ".png") end
 	if s.label ~= label then s.label = label; player:hud_change(s.text, "text", label) end
 end
 
@@ -149,6 +131,9 @@ local function set_view(player, id)
 	for _, v in ipairs(VIEWS) do
 		if v[1] == id then
 			player:set_camera({mode = v[3]})
+			if v[3]:find("third") and afcraft.drive.is_touch(player:get_player_name()) then
+				core.chat_send_player(player:get_player_name(), "In this view you aim with the + in the middle. Use \"Through your eyes\" to tap blocks directly.")
+			end
 			if not player:get_attach() then
 				player:set_eye_offset(ZERO, v[4] or ZERO, ZERO)
 			end

@@ -1,0 +1,80 @@
+# Food, drinks, the carrot crop and the home signs (0.17).
+import os, random
+from PIL import Image, ImageDraw
+T = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/games/afcraft/mods/afcraft/textures/'
+OUT = (58, 34, 40, 255)
+def new(): im = Image.new('RGBA', (64, 64), (0, 0, 0, 0)); return im, ImageDraw.Draw(im)
+def save(im, n): im.resize((32, 32), Image.LANCZOS).save(T + 'af_' + n + '.png')
+def poly(d, pts, c): d.polygon(pts, fill=c, outline=OUT); d.line(pts + [pts[0]], fill=OUT, width=3)
+def oval(d, box, c): d.ellipse(box, fill=c, outline=OUT, width=3)
+def rect(d, box, c, r=5): d.rounded_rectangle(box, r, fill=c, outline=OUT, width=3)
+
+im, d = new()
+for x in (22, 32, 42): d.line((34, 22, x, 4), fill=(70, 170, 70, 255), width=7)
+poly(d, [(24, 20), (44, 22), (40, 34), (16, 60), (22, 34)], (244, 136, 34, 255))
+for y, x in ((30, 26), (40, 24)): d.line((x, y, x + 9, y + 2), fill=(196, 96, 20, 255), width=3)
+save(im, 'carrot')
+for stage in range(1, 5):
+    im = Image.new('RGBA', (16, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r = random.Random(stage)
+    for x in range(2, 15, 3):
+        h = 2 + stage * 3 + r.randint(-1, 1)
+        d.line((x, 15, x + r.randint(-1, 1), 15 - h), fill=(62, 158, 62, 255), width=1)
+        d.line((x, 15 - h // 2, x + 2, 15 - h), fill=(96, 188, 80, 255))
+        if stage == 4: d.rectangle((x - 1, 13, x, 15), fill=(244, 136, 34, 255))
+    im.save(T + 'af_carrot_%d.png' % stage)
+
+im, d = new()
+oval(d, (6, 8, 58, 34), (226, 158, 76, 255))
+for x, y in ((20, 16), (32, 13), (44, 18)): d.ellipse((x, y, x + 4, y + 3), fill=(255, 236, 190, 255))
+rect(d, (6, 28, 58, 36), (96, 180, 70, 255)); rect(d, (8, 35, 56, 46), (132, 70, 44, 255)); rect(d, (6, 44, 58, 56), (226, 158, 76, 255))
+save(im, 'burger')
+im, d = new()
+poly(d, [(6, 16), (58, 16), (32, 60)], (248, 204, 80, 255)); rect(d, (4, 6, 60, 18), (206, 136, 60, 255))
+for x, y in ((16, 22), (36, 24), (27, 40)): oval(d, (x, y, x + 11, y + 11), (206, 58, 46, 255))
+save(im, 'pizza')
+im, d = new()
+poly(d, [(6, 48), (32, 8), (58, 48)], (246, 214, 156, 255)); rect(d, (6, 40, 58, 47), (96, 180, 70, 255), 2)
+rect(d, (8, 46, 56, 51), (232, 80, 70, 255), 2); rect(d, (6, 50, 58, 58), (222, 172, 104, 255))
+save(im, 'sandwich')
+im, d = new()
+rect(d, (8, 28, 56, 56), (240, 190, 120, 255)); rect(d, (8, 22, 56, 36), (250, 130, 170, 255)); d.line((10, 44, 54, 44), fill=(250, 240, 230, 255), width=5)
+d.line((32, 22, 32, 10), fill=(90, 150, 230, 255), width=5); oval(d, (27, 2, 37, 13), (255, 200, 60, 255))
+save(im, 'cake')
+def bowl(n, soup):
+    im, d = new()
+    d.pieslice((6, 10, 58, 58), 0, 180, fill=(96, 120, 200, 255), outline=OUT, width=3)
+    oval(d, (6, 24, 58, 42), soup); d.ellipse((20, 29, 28, 35), fill=(255, 220, 150, 255))
+    for x in (22, 34): d.line((x, 18, x + 3, 12, x, 6), fill=(255, 255, 255, 190), width=3)
+    save(im, n)
+bowl('carrot_soup', (240, 140, 40, 255))
+def glass(n, liquid, straw=(240, 80, 100, 255), foam=None):
+    im, d = new()
+    d.line((38, 30, 48, 3), fill=straw, width=6)
+    poly(d, [(14, 14), (50, 14), (44, 60), (20, 60)], (206, 236, 250, 255))
+    poly(d, [(17, 26), (47, 26), (43, 57), (21, 57)], liquid)
+    if foam: oval(d, (13, 8, 51, 24), foam)
+    d.line((22, 30, 25, 52), fill=(255, 255, 255, 170), width=4)
+    save(im, n)
+glass('fruit_juice', (250, 160, 40, 255)); glass('carrot_juice', (236, 106, 30, 255), (80, 180, 90, 255))
+glass('milkshake', (244, 150, 190, 255), foam=(255, 244, 240, 255))
+def can(n, body):
+    im, d = new()
+    rect(d, (16, 8, 48, 60), body, 7); d.ellipse((18, 6, 46, 16), fill=(214, 220, 230, 255), outline=OUT, width=2)
+    d.line((18, 34, 46, 24), fill=(255, 255, 255, 255), width=8)
+    save(im, n)
+can('soda', (214, 46, 70, 255))
+def cup(n, liquid):
+    im, d = new()
+    d.arc((38, 26, 60, 48), 270, 90, fill=OUT, width=9); d.arc((40, 28, 58, 46), 270, 90, fill=(240, 240, 246, 255), width=5)
+    rect(d, (10, 22, 46, 58), (240, 240, 246, 255), 10); oval(d, (10, 16, 46, 30), liquid)
+    for x in (20, 32): d.line((x, 13, x + 3, 8, x, 2), fill=(255, 255, 255, 200), width=3)
+    save(im, n)
+cup('tea', (196, 120, 50, 255)); cup('cocoa', (112, 66, 44, 255))
+
+# home signs: a plaque on a post with a little house
+for n, col in (('flat', (70, 140, 220)), ('villa', (60, 170, 110)), ('mansion', (214, 160, 40))):
+    im = Image.new('RGBA', (32, 32), col + (255,)); d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, 31, 31), outline=(40, 30, 60, 255), width=2)
+    d.polygon([(6, 16), (16, 7), (26, 16)], fill=(255, 255, 255, 255)); d.rectangle((9, 16, 23, 25), fill=(255, 255, 255, 255))
+    d.rectangle((14, 19, 18, 25), fill=col + (255,))
+    im.save(T + 'af_home_%s.png' % n)

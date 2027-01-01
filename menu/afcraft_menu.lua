@@ -1,6 +1,6 @@
 -- AFCRAFT start screen and menus
 -- SPDX-License-Identifier: LGPL-2.1-or-later
-local GAME, VERSION = "afcraft", "0.16"
+local GAME, VERSION = "afcraft", "0.17"
 
 -- nicer light and moving leaves, set once; after that the Settings screen is in charge
 if core.settings:get("afcraft_gfx") ~= "1" then
@@ -88,7 +88,8 @@ function screens.home(data)
 	local fs = frame(16, 10.4)
 	data.tip = data.tip or math.random(#TIPS)
 	fs[#fs + 1] = animated(8.1, 0.55, 7.6, 7.6, "island", 12, 160)
-	fs[#fs + 1] = animated(0.55, 0.45, 7.4, 1.6, "logo_shine", 30, 70)
+	fs[#fs + 1] = ("image[0.5,0.3;1.85,1.85;%s]"):format(art("emblem"))
+	fs[#fs + 1] = animated(2.5, 0.65, 5.4, 1.17, "logo_shine", 30, 70)
 	fs[#fs + 1] = "style_type[label;font=bold;font_size=+3]label[0.75,2.45;" .. E("Build.  Explore.  Survive.") ..
 		"]style_type[label;font=normal;font_size=+0]"
 

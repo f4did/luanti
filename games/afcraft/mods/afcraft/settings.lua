@@ -135,15 +135,17 @@ local function show(name, which)
 		fs[#fs + 1] = "label[0.5,9.9;Phone or a warm laptop: use Performance or Classic.]label[0.5,10.4;Leave the world and enter again if a look does not change.]"
 	elseif t == "drive" then
 		local o = afcraft.drive.options(player)
-		heading(fs, 2.45, "Touch buttons while driving (the joystick steers, bottom left)")
+		choice(fs, 0.5, 2.2, 5.45, "mode_easy", "Easy: goes where you look", o.mode == "easy")
+		choice(fs, 6.05, 2.2, 5.45, "mode_wheel", "Wheel: steer left and right", o.mode == "wheel")
+		heading(fs, 3.2, "Touch buttons while driving (joystick bottom left)")
 		for i, l in ipairs(afcraft.drive.LAYOUTS) do
-			choice(fs, 0.5 + ((i - 1) % 2) * 5.55, 2.75 + math.floor((i - 1) / 2) * 0.85, 5.45, "layout_" .. l[1], l[2], o.layout == l[1])
+			choice(fs, 0.5 + ((i - 1) % 2) * 5.55, 3.5 + math.floor((i - 1) / 2) * 0.85, 5.45, "layout_" .. l[1], l[2], o.layout == l[1])
 		end
 		if o.layout == "custom" then
 			local names, keys = {}, {}
 			for i, s in ipairs(afcraft.drive.SPOTS) do names[i], keys[s[1]] = F(s[2]), i end
 			for i, e in ipairs({{"gas", "Accelerator"}, {"brake", "Brake"}, {"exit", "Get out"}}) do
-				fs[#fs + 1] = ("label[%f,5.6;%s]dropdown[%f,5.85;3.6,0.7;spot_%s;%s;%d;true]"):format(
+				fs[#fs + 1] = ("label[%f,6.3;%s]dropdown[%f,6.5;3.6,0.7;spot_%s;%s;%d;true]"):format(
 					0.5 + (i - 1) * 3.7, e[2], 0.5 + (i - 1) * 3.7, e[1], table.concat(names, ","), keys[o[e[1]]] or 1)
 			end
 		end
@@ -151,10 +153,10 @@ local function show(name, which)
 			heading(fs, y, title)
 			for i, e in ipairs(list) do choice(fs, 0.5 + (i - 1) * 3.7, y + 0.3, 3.6, key .. "_" .. e[1], e[2], o[key] == e[1]) end
 		end
-		row(7.0, "Dashboard size", "size", {{"small", "Small"}, {"medium", "Medium"}, {"large", "Large"}})
-		row(8.35, "Steering", "sens", {{"low", "Gentle"}, {"medium", "Normal"}, {"high", "Quick"}})
-		row(9.7, "Wheel on the (keyboard play)", "side", {{"left", "Left"}, {"right", "Right"}})
-		row(11.0 - 0.1, "Dashboard", "dash", {{"on", "Show"}, {"off", "Hide"}})
+		row(7.5, "Dashboard size", "size", {{"small", "Small"}, {"medium", "Medium"}, {"large", "Large"}})
+		row(8.65, "Steering", "sens", {{"low", "Gentle"}, {"medium", "Normal"}, {"high", "Quick"}})
+		row(9.8, "Wheel side (keyboard play)", "side", {{"left", "Left"}, {"right", "Right"}})
+		row(10.95, "Dashboard", "dash", {{"on", "Show"}, {"off", "Hide"}})
 	else
 		local busy = core.settings:get_bool("afcraft_busy") ~= false
 		local animals = core.settings:get_bool("afcraft_animals") ~= false
@@ -189,6 +191,8 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		elseif what == "fill" and boss(name) and tonumber(value) then
 			local n = afcraft.life.populate(player, math.min(20, tonumber(value)))
 			core.chat_send_player(name, "[World] " .. n .. " visitors arrived.")
+		elseif what == "mode" and (value == "easy" or value == "wheel") then
+			afcraft.drive.set(player, "mode", value) changed, drive = true, true
 		elseif what == "mode" and boss(name) then changed = afcraft.sky.set_mode(value)
 		elseif what == "gfx" and boss(name) and afcraft.sky.OPTIONS[tonumber(value) or 0] then
 			afcraft.sky.toggle(afcraft.sky.OPTIONS[tonumber(value)][1]) changed = true

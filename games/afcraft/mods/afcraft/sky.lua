@@ -184,7 +184,9 @@ core.register_globalstep(function(dt)
 				W.freeze_column(pos.x + math.random(-28, 28), pos.z + math.random(-28, 28), pos.y, player:get_player_name())
 			end
 		else
-			thaw(pos)
+			-- looking for leftover snow is a big search, so it is done now and then
+			W.since = (W.since or 0) + 1
+			if W.since % 6 == 0 then thaw(pos) end
 		end
 	end
 end)

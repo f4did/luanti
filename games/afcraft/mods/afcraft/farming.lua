@@ -26,7 +26,7 @@ core.register_craftitem("afcraft:seeds", {description = "Wheat Seeds", af_cat = 
 		if not core.is_creative_enabled(name) then stack:take_item() end
 		return stack
 	end})
-core.override_item("afcraft:tall_grass", {drop = {max_items = 1, items = {{items = {"afcraft:seeds"}, rarity = 4}, {items = {"afcraft:tall_grass"}}}}})
+core.override_item("afcraft:tall_grass", {drop = {max_items = 1, items = {{items = {"afcraft:seeds"}, rarity = 4}, {items = {"afcraft:carrot"}, rarity = 10}, {items = {"afcraft:tall_grass"}}}}})
 
 local function hoe(name, desc, uses, mat)
 	core.register_tool("afcraft:" .. name, {description = desc, af_cat = "item", inventory_image = "af_" .. name .. ".png",

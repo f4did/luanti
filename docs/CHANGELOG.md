@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.17
+
+- Much lighter on the computer: the corner map is redrawn far less often and costs a fraction of before, the leftover-snow search runs less often, and gentler graphics defaults are applied once.
+- Phones: a tap places the block where your finger is, and holding breaks that block.
+- Easy driving: cars, boats and the helicopter go where you look. The wheel is still there in Settings, Driving. The train turns round by itself at the end of the line.
+- Royal Castle with moat, towers, throne room, royal bedrooms, treasury, dining hall, kitchen, ballroom, barracks and gardens. New people: guard, king, queen and butler.
+- Grand Villa with Pool, Villa Colony and Apartment Towers. Home signs let someone rent a home from you, or you can live there.
+- New food and drinks, and carrots to grow.
+- New app icon.
+
 ## 0.16 (2026-12-31)
 - Sky Islands: floating land high above the world, the same for the same seed, with blossom trees,
   flowers, crystals and hanging vines. Place a Sky Gate and tap it to go up; tap again to come home.

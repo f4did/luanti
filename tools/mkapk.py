@@ -30,7 +30,7 @@ with zipfile.ZipFile(src) as zi, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED)
 tmp.replace(src)
 
 # a higher version code makes the app unpack the new game files over the old ones
-OLD, NEWCODE = 5180112, 5180113
+OLD, NEWCODE = 5180113, 5180114
 n = 0
 for f in root.glob('smali*/net/minetest/minetest/*.smali'):
     s = f.read_text(); n += s.count(hex(OLD)); f.write_text(s.replace(hex(OLD), hex(NEWCODE)))
@@ -39,7 +39,11 @@ y = root/'apktool.yml'; t = y.read_text(); assert str(OLD) in t; y.write_text(t.
 
 # start-up splash: dark screen with the AFCRAFT logo
 logo = Image.open(menu/'afcraft/logo.png')
-logo.resize((420, round(420 * logo.height / logo.width)), Image.LANCZOS).save(root/'res/drawable/background.png')
+word = logo.resize((420, round(420 * logo.height / logo.width)), Image.LANCZOS).convert('RGBA')
+emblem = Image.open(menu/'afcraft/emblem.png').convert('RGBA').resize((180, 180), Image.LANCZOS)
+splash = Image.new('RGBA', (420, 196 + word.height), (0, 0, 0, 0))
+splash.alpha_composite(emblem, (120, 0)); splash.alpha_composite(word, (0, 196))
+splash.save(root/'res/drawable/background.png')
 (root/'res/drawable/bg.xml').write_text("""<?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
   <item><shape><solid android:color="#101623"/></shape></item>

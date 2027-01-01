@@ -63,6 +63,11 @@ local function set_water(player, v)
 	if bar[name] then player:hud_change(bar[name], "number", water[name]) end
 end
 
+afcraft.thirst = {
+	get = function(name) return water[name] end,
+	add = function(player, n) local v = water[player:get_player_name()] if v then set_water(player, v + n) end end,
+	full = MAX}
+
 local function is_water(name) return core.get_item_group(name, "water") > 0 end
 local function flask(name, desc, image, on_use)
 	core.register_craftitem("afcraft:" .. name, {description = desc, af_cat = "item", inventory_image = image,

@@ -43,6 +43,11 @@ core.register_on_respawnplayer(function(player)
 	if value[player:get_player_name()] then set(player, MAX) end
 end)
 
+afcraft.hunger = {
+	get = function(name) return value[name] end,
+	add = function(player, n) local v = value[player:get_player_name()] if v then set(player, v + n) end end,
+	full = MAX}
+
 local drain, heal = 0, 0
 core.register_globalstep(function(dt)
 	drain, heal = drain + dt, heal + dt

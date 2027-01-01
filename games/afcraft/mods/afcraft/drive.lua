@@ -27,7 +27,7 @@ function D.options(player)
 	local m = player:get_meta()
 	local function get(key, default) local v = m:get_string("afcraft:drive_" .. key); return v ~= "" and v or default end
 	return {layout = get("layout", "right"), gas = get("gas", "br"), brake = get("brake", "br2"), exit = get("exit", "mr"),
-		size = get("size", "medium"), side = get("side", "left"), dash = get("dash", "on"), sens = get("sens", "medium")}
+		size = get("size", "medium"), side = get("side", "left"), dash = get("dash", "on"), sens = get("sens", "medium"), mode = get("mode", "easy")}
 end
 function D.set(player, key, value) player:get_meta():set_string("afcraft:drive_" .. key, value) end
 function D.places(player)

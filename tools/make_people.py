@@ -80,6 +80,10 @@ def boxes(female, p):
     cap = p.get('cap')
     if cap == 'peak':
         box(-.28, 1.74, -.24, .28, 1.90, .25, 'hat'); box(-.22, 1.74, .25, .22, 1.79, .38, 'hat')
+    elif cap == 'crown':
+        box(-.28, 1.78, -.24, .28, 1.90, .25, 'hat')
+        for x in (-.26, -.05, .16):
+            for z in (-.22, .13): box(x, 1.90, z, x + .10, 2.02, z + .10, 'hat')
     elif cap == 'chef':
         box(-.24, 1.80, -.2, .24, 1.96, .2, 'hat'); box(-.30, 1.96, -.24, .30, 2.12, .24, 'hat')
     elif cap == 'helmet':
@@ -108,6 +112,10 @@ def person(female, **p):
     return female, p
 BROWN, BLACK, AUBURN, BLOND, GREY = (92, 58, 40), (40, 34, 46), (138, 66, 48), (214, 168, 84), (170, 168, 176)
 PEOPLE = {
+    'guard': person(False, hair=BLACK, shirt=(150, 156, 172), legs=(96, 40, 52), hat=(178, 184, 200), cap='helmet', mark='stripes', shoes=(40, 34, 40)),
+    'king': person(False, hair=GREY, shirt=(176, 34, 62), legs=(72, 30, 86), hat=(255, 204, 52), cap='crown', mark='badge', moustache=True, shoes=(120, 80, 30)),
+    'queen': person(True, hair=AUBURN, shirt=(120, 52, 160), legs=(110, 40, 120), skirt=(168, 44, 110), hat=(255, 208, 60), cap='crown'),
+    'butler': person(False, hair=BROWN, shirt=(40, 40, 50), legs=(34, 34, 42), mark='tie', shoes=(20, 18, 20)),
     'farmer': person(False, hair=BROWN, shirt=(96, 160, 70), legs=(70, 96, 140), hat=(232, 196, 100), cap='straw'),
     'mason': person(False, hair=BLACK, shirt=(132, 134, 148), legs=(78, 70, 66), hat=(238, 160, 40), cap='helmet', moustache=True),
     'trader': person(True, hair=AUBURN, shirt=(140, 84, 180), legs=(70, 60, 90), skirt=(104, 60, 140), hat=(255, 200, 70)),
