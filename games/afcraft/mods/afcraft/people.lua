@@ -172,7 +172,10 @@ local ROLES = { -- id, title, shop or nil
 	{"man", "Man"}, {"woman", "Woman"}, {"police", "Police"}, {"policewoman", "Lady Cop"}, {"officer", "IAS"},
 	{"doctor", "Doctor"}, {"nurse", "Nurse"}, {"firefighter", "Fireman"}, {"teacher", "Teacher"}, {"chef", "Chef", "food"},
 	{"shopkeeper", "Seller", "general"}, {"petkeeper", "Pet Seller", "pets"},
-	{"banker", "Banker"}, {"guard", "Guard"}, {"king", "King"}, {"queen", "Queen"}, {"butler", "Butler"}, {"farmer", "Farmer"}, {"mason", "Mason"}, {"trader", "Trader"}}
+	{"banker", "Banker"}, {"guard", "Guard"},
+	{"pilot", "Pilot"}, {"air_hostess", "Air Hostess"}, {"steward", "Steward"}, {"ground_crew", "Crew"},
+	{"astronaut", "Astronaut"}, {"scientist", "Scientist"}, {"engineer", "Engineer"}, {"painter", "Painter"}, {"singer", "Singer"},
+	{"gardener", "Gardener"}, {"grandma", "Grandma"}, {"grandpa", "Grandpa"}, {"boy", "Boy"}, {"girl", "Girl"}, {"clown", "Clown"}, {"ninja", "Ninja"}, {"king", "King"}, {"queen", "Queen"}, {"butler", "Butler"}, {"farmer", "Farmer"}, {"mason", "Mason"}, {"trader", "Trader"}}
 
 local LINES = {
 	man = {"Lovely day for building.", "Have you seen the new mall?"}, woman = {"Hi there! Nice to meet you.", "A sofa makes any house a home."},
@@ -182,6 +185,22 @@ LINES.policewoman = LINES.police
 LINES.guard = {"Guard: The castle is safe.", "Guard: None shall pass... except you."}
 LINES.king = {"King: Welcome to my castle!", "King: Stay for the feast tonight."}
 LINES.queen = {"Queen: How lovely to have visitors.", "Queen: Have you seen the gardens?"}
+LINES.pilot = {"Pilot: Tap the blue flight desk and I will fly you.", "Pilot: Clear skies today!"}
+LINES.air_hostess = {"Air Hostess: Welcome aboard!", "Air Hostess: Enjoy your flight."}
+LINES.steward = {"Steward: May I take your bag?", "Steward: Your seat is ready."}
+LINES.ground_crew = {"Ground crew: Runway is clear."}
+LINES.astronaut = {"Astronaut: The stars are amazing from up there."}
+LINES.scientist = {"Scientist: I am testing something exciting."}
+LINES.engineer = {"Engineer: This will stand for a hundred years."}
+LINES.painter = {"Painter: Every house needs a little colour."}
+LINES.singer = {"Singer: La la laa! Come to my show."}
+LINES.gardener = {"Gardener: The roses are blooming."}
+LINES.grandma = {"Grandma: Have you eaten, dear?", "Grandma: In my day this was all fields."}
+LINES.grandpa = {"Grandpa: Sit, I will tell you a story."}
+LINES.boy = {"Boy: Race you to the well!"}
+LINES.girl = {"Girl: I saw a balloon in the sky!"}
+LINES.clown = {"Clown: Honk honk!"}
+LINES.ninja = {"Ninja: You saw nothing."}
 LINES.butler = {"Butler: Shall I bring some tea?", "Butler: Your room is ready."}
 
 local quiz = {}
@@ -199,6 +218,8 @@ local function serve(role, self, player)
 	elseif role == "nurse" then
 		player:set_hp(20); say(name, "Nurse: There you go, good as new.")
 	elseif role == "teacher" then ask_question(player, self.object)
+	elseif role == "pilot" and afcraft.flights.menu(player, self.object:get_pos()) then return
+	elseif role == "air_hostess" or role == "steward" then afcraft.flights.snack(player, role)
 	elseif role == "banker" then
 		local day = core.get_day_count() + 1
 		if player:get_meta():get_int("afcraft:bank_day") < day then
@@ -233,15 +254,25 @@ for _, r in ipairs(ROLES) do
 	end
 end
 
+for _, id in ipairs({"boy", "girl"}) do
+	core.registered_entities["afcraft:villager_" .. id].initial_properties.visual_size = {x = 7.5, y = 7.5}
+end
+
 ---------------------------------------------------------------- choosing who to invite
 local HIRE = 20
+local PAGE, page = 21, {} -- people per page
 local function show_people(name, note)
 	local free = core.is_creative_enabled(name)
 	local fs = {"formspec_version[6]size[15.4,13.4]style_type[label;font=bold;font_size=+6]label[0.5,0.7;People and pets]" ..
 		"style_type[label;font=normal;font_size=+0]label[0.5,1.3;" .. F(free and "Tap someone to bring them here." or
 		("Inviting costs " .. HIRE .. " coins. You have " .. coins(core.get_player_by_name(name)) .. ".")) ..
 		"  Sneak + hit sends them away.]style_type[button;font_size=-4]"}
-	for i, r in ipairs(ROLES) do
+	local pages = math.ceil(#ROLES / PAGE)
+	local at = math.max(1, math.min(pages, page[name] or 1))
+	page[name] = at
+	for i = 1, PAGE do
+		local r = ROLES[(at - 1) * PAGE + i]
+		if not r then break end
 		local x, y = 0.5 + ((i - 1) % 7) * 2.07, 1.7 + math.floor((i - 1) / 7) * 3.25
 		fs[#fs + 1] = ("image[%f,%f;1.97,3.1;af_card.png;15]image[%f,%f;1.3,2.17;af_portrait_%s.png]button[%f,%f;1.86,0.65;p_%s;%s]"):format(
 			x, y, x + 0.33, y + 0.12, r[1], x + 0.06, y + 2.35, r[1], F(r[2]))
@@ -251,6 +282,7 @@ local function show_people(name, note)
 		fs[#fs + 1] = ("image[%f,11.45;2.25,1.55;af_card.png;15]image[%f,11.5;0.8,0.8;af_icon_%s.png]button[%f,12.3;2.05,0.6;a_%s;%s]"):format(
 			x, x + 0.72, p[1], x + 0.1, p[1], F(p[2]))
 	end
+	fs[#fs + 1] = ("button[10.4,0.35;1.4,0.65;prev;<]label[12.1,0.68;%d / %d]button[13.4,0.35;1.4,0.65;next;>]"):format(at, pages)
 	if note then fs[#fs + 1] = "label[10.3,12.2;" .. F(note) .. "]" end
 	core.show_formspec(name, "afcraft:people", table.concat(fs))
 end
@@ -309,6 +341,11 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		end
 		return true
 	elseif formname == "afcraft:people" then
+		if fields.prev or fields.next then
+			page[name] = (page[name] or 1) + (fields.next and 1 or -1)
+			show_people(name)
+			return true
+		end
 		for _, r in ipairs(ROLES) do
 			if fields["p_" .. r[1]] then
 				local ok, why = invite(player, r[1])

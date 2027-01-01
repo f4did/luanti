@@ -145,9 +145,9 @@ add("royal_castle", "Royal Castle (huge)", function()
 	c:set(47, sh * 3, 26, "air")
 	c.lift = {x = 36, z = 27, floors = 4, sh = sh}
 	c.entities = {
-		who(31, 2, 48, "king"), who(29, 1, 47, "queen"), who(28, 1, 44, "guard"), who(34, 1, 44, "guard"),
+		who(31, 2, 48, "king"), who(29, 1, 45, "queen"), who(28, 1, 44, "guard"), who(34, 1, 44, "guard"),
 		who(28, 1, 3, "guard"), who(34, 1, 3, "guard"), who(27, 1, 23, "guard"), who(35, 1, 23, "guard"),
-		who(9, 8, 6, "guard"), who(52, 8, 54, "guard"), who(14, 1, 18, "guard"), who(12, 1, 15, "guard"),
+		who(9, 8, 6, "guard"), who(50, 8, 54, "guard"), who(14, 1, 18, "guard"), who(12, 1, 15, "guard"),
 		who(19, 1, 47, "chef"), who(21, 1, 37, "butler"), who(17, 1, 32, "man"), who(21, 1, 30, "woman"),
 		who(43, 1, 31, "woman"), who(44, 1, 33, "man"), who(43, 1, 43, "butler"), who(19, sh + 1, 32, "queen"),
 		who(31, sh + 1, 32, "guard"), who(31, sh * 2 + 1, 44, "butler"), who(52, 1, 24, "farmer"), who(26, 1, 17, "woman")}

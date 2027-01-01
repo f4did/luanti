@@ -62,8 +62,9 @@ model('kart', [(-.45,.15,-.7,.45,.3,.75,'purple'), (-.25,.3,-.6,.25,.75,-.4,'bla
     + wheels(.55, (-.5,.55), .18))
 model('boat', [(-.65,0,-1.1,.65,.18,1.0,'brown'), (-.8,.18,-1.1,-.65,.55,1.0,'brown'), (.65,.18,-1.1,.8,.55,1.0,'brown'), (-.65,.18,-1.25,.65,.55,-1.1,'brown'),
     (-.55,.1,1.0,.55,.55,1.25,'white'), (-.25,.15,1.25,.25,.55,1.55,'white'), (-.65,.18,-.6,.65,.28,-.35,'white')])
-model('helicopter', [(-.7,.35,-.7,.7,1.5,.9,'green'), (-.6,.75,.9,.6,1.35,1.15,'glass'), (-.18,.85,-2.4,.18,1.15,-.7,'green'), (-.06,1.0,-2.55,.06,1.7,-2.25,'white'),
-    (-.1,1.5,0,.1,1.8,.2,'grey'), (-2.2,1.8,0,2.2,1.86,.2,'black'), (-.1,1.8,-2.1,.1,1.86,2.3,'black'),
+model('helicopter', [(-.7,.35,-.7,.7,.5,.9,'green'), (-.7,.5,-.7,.7,1.8,-.55,'green'), (-.7,.5,-.55,-.62,.8,.9,'green'), (.62,.5,-.55,.7,.8,.9,'green'),
+    (-.62,.5,.8,.62,.75,1.15,'green'), (-.7,.8,.82,-.62,1.8,.9,'silver'), (.62,.8,.82,.7,1.8,.9,'silver'), (-.72,1.8,-.72,.72,1.92,.92,'green'), (-.18,.85,-2.4,.18,1.15,-.7,'green'), (-.06,1.0,-2.55,.06,1.7,-2.25,'white'),
+    (-.1,1.92,0,.1,2.15,.2,'grey'), (-2.2,2.15,0,2.2,2.21,.2,'black'), (-.1,2.15,-2.1,.1,2.21,2.3,'black'),
     (-.75,0,-.7,-.6,.1,1.0,'grey'), (.6,0,-.7,.75,.1,1.0,'grey'), (-.7,.1,-.4,-.62,.4,-.3,'grey'), (.62,.1,-.4,.7,.4,-.3,'grey'),
     (-.7,.1,.5,-.62,.4,.6,'grey'), (.62,.1,.5,.7,.4,.6,'grey')])
 model('locomotive', [(-.5,.2,-.9,.5,.4,.9,'black'), (-.4,.4,-.1,.4,1.05,.85,'red'), (-.48,.4,-.9,.48,1.0,-.1,'red'),
@@ -71,6 +72,62 @@ model('locomotive', [(-.5,.2,-.9,.5,.4,.9,'black'), (-.4,.4,-.1,.4,1.05,.85,'red
     (-.52,1.55,-.95,.52,1.68,-.05,'black'), (-.12,1.05,.5,.12,1.5,.72,'black'), (-.16,.6,.85,.16,.85,.92,'lamp')] + wheels(.46, (-.55,0,.55), .2))
 model('wagon', [(-.5,.2,-.72,.5,.45,.72,'brown'), (-.5,.45,-.72,-.42,.95,.72,'blue'), (.42,.45,-.72,.5,.95,.72,'blue'),
     (-.42,.45,-.72,.42,.95,-.64,'blue'), (-.42,.45,.64,.42,.95,.72,'blue')] + wheels(.46, (-.45,.45), .2))
+
+# planes (0.19): long fuselage, open cockpit in the middle, nose towards +z
+def plane(name, body, wing, tail, hw, ln, span, top, extra=(), windows=False):
+    b = [(-hw,.5,-ln*.62,hw,top,ln*.45,body), (-hw*.75,.6,ln*.45,hw*.75,top-.15,ln*.62,body), (-hw*.4,.72,ln*.62,hw*.4,top-.35,ln*.72,tail),
+         (-span,.75,-.6,span,.9,.8,wing), (-span,.74,-.6,-span+.35,.91,.8,tail), (span-.35,.74,-.6,span,.91,.8,tail),
+         (-.1,top,-ln*.62,.1,top+1.5,-ln*.62+.9,tail), (-span*.42,top-.3,-ln*.62,span*.42,top-.15,-ln*.62+.7,wing),
+         (-hw*.8,top,.55,hw*.8,top+.35,.68,'glass'), (-hw*.8,top,-.75,hw*.8,top+.22,-.55,'black'),
+         (-hw*.6,0,-.2,-hw*.4,.5,0,'grey'), (hw*.4,0,-.2,hw*.6,.5,0,'grey'), (-.07,0,ln*.45,.07,.6,ln*.45+.14,'grey')]
+    b += [(x-.16,0,-.28,x+.16,.32,.08,'black') for x in (-hw*.5, hw*.5)] + [(-.16,0,ln*.45-.1,.16,.28,ln*.45+.24,'black')]
+    if windows:
+        z = -ln*.5
+        while z < ln*.4:
+            b += [(-hw-.02,top-.55,z,-hw,top-.25,z+.35,'glass'), (hw,top-.55,z,hw+.02,top-.25,z+.35,'glass')]; z += .7
+        b += [(-hw-.01,.75,-ln*.6,hw+.01,.9,ln*.45,tail)]
+    model(name, b + list(extra))
+def prop(z, y=1.0, r=.75):
+    return [(-r,y-.06,z,r,y+.06,z+.06,'black'), (-.06,y-r,z,.06,y+r,z+.06,'black'), (-.14,y-.14,z,.14,y+.14,z+.18,'silver')]
+def engines(x, y=.35, z=-.4):
+    return [(s*x-.3,y,z,s*x+.3,y+.5,z+1.3,'grey') for s in (-1,1)] + [(s*x-.22,y+.08,z+1.3,s*x+.22,y+.42,z+1.34,'black') for s in (-1,1)]
+plane('prop_plane', 'red', 'white', 'red', .55, 3.4, 3.0, 1.5, prop(3.4*.72))
+plane('biplane', 'yellow', 'yellow', 'brown', .5, 3.0, 2.7, 1.35, prop(3.0*.72, .95) + [(-2.7,2.15,-.2,2.7,2.28,.9,'yellow')]
+      + [(x,.9,.1,x+.08,2.15,.18,'brown') for x in (-2.2,-1.0,.92,2.12)])
+plane('private_jet', 'white', 'silver', 'blue', .65, 5.0, 3.4, 1.65, engines(1.0, 1.0, -2.4), windows=True)
+plane('airliner', 'white', 'silver', 'blue', 1.1, 9.0, 7.0, 2.3, engines(2.6) + engines(4.4), windows=True)
+plane('seaplane', 'orange', 'white', 'orange', .55, 3.4, 3.0, 1.5, prop(3.4*.72) + [(s*.9-.25,-.15,-1.6,s*.9+.25,.2,2.0,'silver') for s in (-1,1)]
+      + [(s*.8-.05,.15,z,s*.8+.05,.75,z+.1,'grey') for s in (-1,1) for z in (-.8,.9)])
+model('fighter_jet', [(-.45,.5,-2.8,.45,1.3,1.6,'grey'), (-.3,.6,1.6,.3,1.15,2.8,'grey'), (-.15,.7,2.8,.15,1.0,3.6,'black'),
+    (-2.6,.7,-2.2,2.6,.82,-1.2,'grey'), (-1.8,.72,-1.2,1.8,.83,-.4,'grey'), (-1.0,.74,-.4,1.0,.84,.4,'grey'),
+    (-.36,1.3,.55,.36,1.65,.68,'glass'), (-.6,1.2,-2.8,-.46,2.6,-2.0,'olive'), (.46,1.2,-2.8,.6,2.6,-2.0,'olive'),
+    (-.3,.65,-3.0,.3,1.1,-2.8,'orange'), (-2.6,.55,-2.0,-2.45,.72,-.9,'red'), (2.45,.55,-2.0,2.6,.72,-.9,'red')] + wheels(.4, (-1.2,), .2) + wheels(.02, (1.6,), .2))
+model('rocket_plane', [(-.5,.5,-2.6,.5,1.5,1.4,'silver'), (-.36,.65,1.4,.36,1.35,2.4,'red'), (-.18,.8,2.4,.18,1.2,3.1,'red'),
+    (-2.2,.75,-2.6,2.2,.9,-1.4,'red'), (-1.2,.76,-1.4,1.2,.9,-.6,'red'), (-.1,1.5,-2.6,.1,2.8,-1.6,'red'),
+    (-.38,1.5,.55,.38,1.85,.68,'glass'), (-.42,.6,-3.0,.42,1.4,-2.6,'black'), (-.3,.72,-3.5,.3,1.28,-3.0,'orange'), (-.16,.84,-4.0,.16,1.16,-3.5,'yellow'),
+    (-.51,.85,-2.4,.51,1.0,1.2,'blue')] + wheels(.45, (-1.4,1.0), .22))
+model('paper_plane', [(-2.4,.6,-2.2,2.4,.72,-1.4,'white'), (-1.9,.6,-1.4,1.9,.72,-.6,'white'), (-1.4,.6,-.6,1.4,.72,.2,'white'),
+    (-.9,.6,.2,.9,.72,1.0,'white'), (-.5,.6,1.0,.5,.72,1.8,'white'), (-.18,.6,1.8,.18,.72,2.6,'white'), (-.08,0,-2.0,.08,.6,1.6,'silver'),
+    (-2.4,.72,-2.2,-2.3,1.1,-1.5,'silver'), (2.3,.72,-2.2,2.4,1.1,-1.5,'silver'), (-.05,.72,.4,.05,.74,2.2,'silver')])
+def ring(r, y0, y1, col, w=.18):
+    return [(-r,y0,r-w,r,y1,r,col), (-r,y0,-r,r,y1,-r+w,col), (-r,y0,-r,-r+w,y1,r,col), (r-w,y0,-r,r,y1,r,col)]
+balloon = ring(.8, .1, .9, 'brown') + [(-.8,0,-.8,.8,.12,.8,'brown')] + [(x,.9,z,x+.08,3.2,z+.08,'brown') for x in (-.76,.68) for z in (-.76,.68)]
+for i, (r, col) in enumerate(((1.0,'red'), (1.7,'orange'), (2.2,'yellow'), (2.4,'green'), (2.2,'cyan'), (1.7,'blue'), (1.0,'purple'))):
+    balloon += ring(r, 3.2+i*.6, 3.8+i*.6, col, .25)
+model('balloon', balloon + [(-1.0,7.4,-1.0,1.0,7.6,1.0,'purple'), (-.16,1.9,-.16,.16,2.3,.16,'orange')])
+model('ufo', [(-2.0,.6,-1.2,2.0,.95,1.2,'silver'), (-1.2,.6,-2.0,1.2,.95,2.0,'silver'), (-1.6,.55,-1.6,1.6,.9,1.6,'silver'),
+    (-1.0,.25,-1.0,1.0,.6,1.0,'grey'), (-.4,0,-.4,.4,.25,.4,'cyan')] + ring(.9, .95, 1.4, 'glass', .1)
+    + [(x-.12,.7,z-.12,x+.12,.86,z+.12,c) for (x,z,c) in ((2.0,0,'green'),(-2.0,0,'green'),(0,2.0,'pink'),(0,-2.0,'pink'),(1.5,1.5,'yellow'),(-1.5,-1.5,'yellow'),(1.5,-1.5,'yellow'),(-1.5,1.5,'yellow'))])
+
+# the lift cabin (0.19): stands in the shaft and really moves
+cabin = [(-.48,0,-.48,.48,.08,.48,'grey'), (-.5,2.25,-.5,.5,2.38,.5,'grey'), (-.2,2.2,-.2,.2,2.25,.2,'lamp')]
+cabin += [(x,0,z,x+.07,2.3,z+.07,'silver') for x in (-.49,.42) for z in (-.49,.42)]
+cabin += [(-.48,.08,-.48,-.45,.9,.42,'silver'), (.45,.08,-.48,.48,.9,.42,'silver'), (-.42,.08,-.48,.42,.9,-.45,'silver'),
+          (-.48,.9,-.42,-.47,2.25,.42,'glass'), (.47,.9,-.42,.48,2.25,.42,'glass'), (-.42,.9,-.48,.42,2.25,-.47,'glass'),
+          (.38,1.0,-.44,.41,1.25,-.34,'black'), (.37,1.16,-.42,.38,1.2,-.36,'yellow'), (.37,1.06,-.42,.38,1.1,-.36,'yellow')]
+model('lift_car', cabin)
+model('lift_car_shut', cabin + [(-.42,.08,.44,-.01,2.25,.47,'glass'), (.01,.08,.44,.42,2.25,.47,'glass'),
+    (-.02,.08,.45,.02,2.25,.48,'silver'), (-.42,1.05,.47,.42,1.1,.49,'silver')])
 
 # rails: straight, curve, junction, crossing
 def rail(name, arms, curve=False):
@@ -126,10 +183,21 @@ def icon(name, body, kind='car'):
     elif kind == 'train':
         d.rectangle((2,6,10,11), fill=c); d.rectangle((9,2,14,11), fill=c); d.rectangle((10,3,13,6), fill=g); d.rectangle((3,3,4,6), fill=k)
         wheel(4); wheel(8); wheel(12)
+    elif kind == 'plane':
+        d.rectangle((1,7,13,10), fill=c); d.polygon([(13,7),(15,9),(13,10)], fill=c); d.polygon([(1,7),(1,2),(5,7)], fill=c)
+        d.polygon([(6,9),(10,9),(7,14),(5,14)], fill=COL['silver']+(255,)); d.rectangle((9,7,11,8), fill=g)
+    elif kind == 'balloon':
+        d.ellipse((3,0,13,10), fill=c); d.rectangle((6,0,9,10), fill=COL['yellow']+(255,)); d.line((5,9,6,12), fill=k); d.line((11,9,10,12), fill=k); d.rectangle((6,12,10,15), fill=COL['brown']+(255,))
+    elif kind == 'ufo':
+        d.ellipse((5,3,11,9), fill=g); d.ellipse((1,6,15,12), fill=c)
+        for x in (3,7,11): d.point((x,10), fill=COL['yellow']+(255,))
     else:
         d.rectangle((1,8,14,11), fill=c); d.polygon([(4,8),(6,4),(11,4),(13,8)], fill=c); d.polygon([(6,7),(7,5),(10,5),(11,7)], fill=g); wheel(4); wheel(12)
     im.save(T + 'af_icon_' + name + '.png')
 for n, col, kd in (('sedan','blue','car'), ('sports_car','red','car'), ('taxi','yellow','car'), ('police_car','white','car'), ('jeep','olive','car'),
                    ('truck','orange','truck'), ('fire_truck','red','truck'), ('bus','cyan','long'), ('kart','purple','car'), ('boat','brown','boat'),
-                   ('helicopter','green','heli'), ('train','red','train')):
+                   ('helicopter','green','heli'), ('train','red','train'),
+                   ('prop_plane','red','plane'), ('biplane','yellow','plane'), ('private_jet','white','plane'), ('airliner','blue','plane'),
+                   ('fighter_jet','grey','plane'), ('seaplane','orange','plane'), ('rocket_plane','silver','plane'), ('paper_plane','white','plane'),
+                   ('balloon','red','balloon'), ('ufo','silver','ufo')):
     icon(n, col, kd)

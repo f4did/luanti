@@ -111,7 +111,24 @@ def write(name, B):
 def person(female, **p):
     return female, p
 BROWN, BLACK, AUBURN, BLOND, GREY = (92, 58, 40), (40, 34, 46), (138, 66, 48), (214, 168, 84), (170, 168, 176)
+WHITE = (236, 236, 240)
 PEOPLE = {
+    'pilot': person(False, hair=BROWN, shirt=(244, 246, 250), legs=(30, 40, 74), hat=(30, 40, 74), cap='peak', mark='tie', shoes=(20, 18, 24)),
+    'air_hostess': person(True, hair=BLACK, shirt=(188, 36, 66), legs=(72, 30, 50), skirt=(150, 30, 60), hat=(188, 36, 66), cap='peak', mark='badge'),
+    'steward': person(False, hair=BLACK, shirt=(188, 36, 66), legs=(40, 30, 40), mark='tie'),
+    'ground_crew': person(False, hair=BROWN, shirt=(244, 196, 40), legs=(52, 60, 80), hat=(244, 128, 30), cap='helmet', mark='stripes'),
+    'astronaut': person(False, hair=BLOND, shirt=WHITE, legs=(214, 216, 224), hat=WHITE, cap='helmet', mark='badge', shoes=(130, 132, 144)),
+    'scientist': person(True, hair=AUBURN, shirt=(244, 246, 250), legs=(80, 90, 120), mark='zip', glasses=True),
+    'engineer': person(False, hair=BLACK, shirt=(70, 130, 180), legs=(60, 66, 90), hat=(250, 210, 60), cap='helmet', mark='stripes'),
+    'painter': person(True, hair=BLOND, shirt=(120, 190, 160), legs=(90, 80, 120), hat=(190, 60, 90), cap='peak', mark='apron'),
+    'singer': person(True, hair=AUBURN, shirt=(230, 70, 160), legs=(60, 40, 80), skirt=(120, 60, 170)),
+    'gardener': person(False, hair=GREY, shirt=(104, 150, 70), legs=(110, 86, 60), hat=(232, 196, 100), cap='straw', mark='apron'),
+    'grandma': person(True, hair=GREY, shirt=(150, 110, 170), legs=(96, 70, 110), skirt=(120, 84, 140), glasses=True),
+    'grandpa': person(False, hair=GREY, shirt=(214, 196, 160), legs=(120, 104, 90), mark='zip', glasses=True, moustache=True),
+    'boy': person(False, hair=BROWN, shirt=(236, 110, 60), legs=(60, 90, 160), hat=(60, 140, 220), cap='peak', mark='zip'),
+    'girl': person(True, hair=BROWN, shirt=(250, 150, 190), legs=(120, 90, 150), skirt=(240, 100, 150), hat=(255, 220, 90)),
+    'clown': person(False, hair=(230, 70, 40), shirt=(250, 210, 60), legs=(70, 170, 120), hat=(90, 80, 200), cap='chef', mark='stripes', shoes=(220, 40, 40)),
+    'ninja': person(False, hair=BLACK, shirt=(34, 34, 46), legs=(26, 26, 36), hat=(34, 34, 46), cap='helmet', mark='stripes', shoes=(20, 20, 28)),
     'guard': person(False, hair=BLACK, shirt=(150, 156, 172), legs=(96, 40, 52), hat=(178, 184, 200), cap='helmet', mark='stripes', shoes=(40, 34, 40)),
     'king': person(False, hair=GREY, shirt=(176, 34, 62), legs=(72, 30, 86), hat=(255, 204, 52), cap='crown', mark='badge', moustache=True, shoes=(120, 80, 30)),
     'queen': person(True, hair=AUBURN, shirt=(120, 52, 160), legs=(110, 40, 120), skirt=(168, 44, 110), hat=(255, 208, 60), cap='crown'),

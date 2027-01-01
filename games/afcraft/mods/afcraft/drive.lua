@@ -103,22 +103,7 @@ local function build(player, vehicle)
 	local function image(key, text, position, offset, scale, z)
 		h.ids[key] = player:hud_add({type = "image", position = position, offset = offset, scale = scale, text = text, z_index = z})
 	end
-	if touch then
-		-- drawn exactly under the joystick and the two pedal buttons
-		local w, hgt = i.size.x, i.size.y
-		local b = math.min(hgt / 4.5, 65 * (i.real_hud_scaling or 1))
-		local function at(key, text, x, y, size, z)
-			image(key, text, {x = x / w, y = y / hgt}, {x = 0, y = 0}, {x = -100 * size / w, y = -100 * size / hgt}, z)
-		end
-		at("wheel", "af_wheel_4.png", 2 * b, hgt - 2 * b, 2.5 * b * grow, 40)
-		local places = host(name) and D.places(player)
-		if places and not vehicle.air then
-			for key, part in pairs({gas = places.gas, brake = places.brake}) do
-				local s = spot[part] or spot.br
-				at(key, "af_pedal_" .. key .. ".png", s[3] * w + s[5] * b, s[4] * hgt + s[6] * b, 1.45 * b * grow, 41)
-			end
-		end
-	else
+	if not touch then -- touch controls are drawn by touchui.lua
 		local left = o.side ~= "right"
 		local wheel_x, pedal_x = left and 0 or 1, left and 1 or 0
 		local dir = left and 1 or -1
@@ -145,7 +130,7 @@ function D.update(player)
 	local vehicle = afcraft.vehicles.riding(player:get_player_name())
 	if not vehicle then clear(player) return end
 	local name = player:get_player_name()
-	local v = vehicle.kind == "helicopter" and {air = true} or {}
+	local v = (vehicle.kind == "helicopter" or vehicle.kind == "balloon" or vehicle.kind == "ufo") and {air = true} or {}
 	local h = huds[name] or build(player, v)
 	local ask = D.read(player, v.air)
 	local speed = vehicle.speed or (vehicle.engine and vehicle.engine:get_luaentity() and vehicle.engine:get_luaentity().speed) or 0

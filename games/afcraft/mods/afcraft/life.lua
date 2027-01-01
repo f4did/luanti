@@ -13,8 +13,13 @@ local DOING = {
 	farmer = {"Sorting seeds", "Checking the crop"}, mason = {"Measuring a wall", "Mixing mortar"}, trader = {"Checking prices", "Packing goods"},
 	man = {"Looking around", "Waiting for a friend"}, woman = {"Looking around", "Choosing something"},
 	visit = {"Shopping", "Looking around", "Chatting"}, student = {"Studying", "Reading", "Writing notes"},
-	patient = {"Waiting for the doctor", "Resting"}}
-local ALL_NIGHT = {police = true, policewoman = true, doctor = true, nurse = true, firefighter = true, chef = true}
+	patient = {"Waiting for the doctor", "Resting"},
+	pilot = {"Checking the weather", "Reading the flight plan"}, air_hostess = {"Greeting passengers", "Preparing the trolley"},
+	steward = {"Helping with bags", "Preparing drinks"}, ground_crew = {"Checking the fuel", "Loading bags"},
+	scientist = {"Running a test", "Writing results"}, engineer = {"Reading a drawing", "Testing a part"},
+	painter = {"Painting", "Mixing colours"}, singer = {"Practising a song"}, gardener = {"Watering plants", "Trimming"},
+	grandma = {"Knitting", "Resting"}, grandpa = {"Resting", "Telling a story"}, boy = {"Playing"}, girl = {"Playing"}, clown = {"Juggling"}}
+local ALL_NIGHT = {police = true, policewoman = true, doctor = true, nurse = true, firefighter = true, chef = true, pilot = true, air_hostess = true, steward = true, ground_crew = true}
 
 function L.night()
 	local t = core.get_timeofday() or 0.5

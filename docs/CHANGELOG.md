@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.19
+- Airport: a huge ready-made airport with terminal, control tower, hangar, runway, parked planes and staff.
+  Flight desks and pilots fly you to other airports, home, or on a sightseeing circle.
+- New vehicles: propeller plane, biplane, private jet, airliner, fighter jet, seaplane, rocket plane,
+  paper plane, hot air balloon and flying saucer.
+- 16 new characters, including pilot, air hostess, steward and ground crew. The chooser has pages.
+- New buildings: glass skyscraper, twin towers, cliff house, showroom, coffee shop, eco house,
+  thatched cottage, mud house, stone cottage, timber house, windmill and a whole old village.
+- Lifts are now real cabins that travel between floors.
+- Touch screens: in a vehicle only the vehicle's controls are shown. On foot the buttons are drawn by AFCRAFT.
+- Fixes: lift not answering after a hop, two people in the castle standing inside walls,
+  helicopter cockpit blocked the view.
+
 ## 0.18
 
 - Huge buildings go up a slice at a time instead of in one long freeze.

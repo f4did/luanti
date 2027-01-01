@@ -7,7 +7,10 @@ local rider_of = {} -- player name -> vehicle entity
 -- the character sits with its legs forward; this puts its hips on the seat (tenths of a block)
 local SEAT = -1
 -- under a roof the rider sits lower, so the head stays inside (resizing the player hides them)
-local LOW = {sedan = -6, taxi = -6, police_car = -6, sports_car = -8, bus = -1, truck = -2, fire_truck = -2, helicopter = -4, train = -3}
+local LOW = {sedan = -6, taxi = -6, police_car = -6, sports_car = -8, bus = -1, truck = -2, fire_truck = -2, helicopter = -4, train = -3,
+	-- in a plane you sit in the open cockpit on top
+	prop_plane = 7, biplane = 6, private_jet = 9, airliner = 15, fighter_jet = 5, seaplane = 7, rocket_plane = 7,
+	paper_plane = -1, balloon = -6, ufo = 2}
 local function mount(self, player, seat)
 	local name = player:get_player_name()
 	if rider_of[name] or self.driver or player:get_attach() then return end
@@ -104,9 +107,21 @@ local FLEET = {
 	{"kart", "Racing Kart", 14, 12, 3.2, 0.5, 0.8, road("purple")},
 	{"boat", "Boat", 9, 4, 1.8, 0.7, 0.6, {{W, "", W}, {W, W, W}}, water = true},
 	{"helicopter", "Helicopter", 14, 6, 2.0, 0.75, 1.8, {{I, I, I}, {"", I, G}, {I, I, I}}, air = true},
+	-- planes need speed before they lift (plane = that speed)
+	{"prop_plane", "Propeller Plane", 18, 5, 1.6, 0.9, 1.6, {{"", I, ""}, {I, "afcraft:dye_red", I}, {"", I, "afcraft:coal"}}, plane = 8},
+	{"biplane", "Old Biplane", 15, 5, 1.8, 0.9, 1.8, {{I, I, I}, {"", "afcraft:dye_yellow", ""}, {I, I, I}}, plane = 7},
+	{"private_jet", "Private Jet", 28, 7, 1.4, 1.0, 1.8, {{"", I, G}, {I, I, I}, {"", I, "afcraft:coal"}}, plane = 11},
+	{"airliner", "Jumbo Airliner", 26, 5, 0.9, 1.4, 2.4, {{I, G, I}, {I, I, I}, {"afcraft:coal", I, "afcraft:coal"}}, plane = 12},
+	{"fighter_jet", "Fighter Jet", 34, 12, 2.2, 0.9, 1.5, {{"", I, ""}, {I, I, I}, {"afcraft:coal", "", "afcraft:coal"}}, plane = 13},
+	{"seaplane", "Seaplane", 17, 5, 1.6, 0.9, 1.6, {{"", I, ""}, {I, "afcraft:dye_orange", I}, {W, "", W}}, plane = 8, water = true},
+	{"rocket_plane", "Rocket Plane", 38, 14, 1.5, 0.9, 1.6, {{"", I, ""}, {"afcraft:coal", I, "afcraft:coal"}, {"afcraft:coal", "", "afcraft:coal"}}, plane = 14},
+	{"paper_plane", "Giant Paper Plane", 13, 4, 2.2, 0.9, 0.9, {{W, "", ""}, {W, W, ""}, {W, "", ""}}, plane = 5},
+	{"balloon", "Hot Air Balloon", 5, 2, 1.0, 0.9, 2.0, {{"afcraft:dye_red", "afcraft:dye_yellow", "afcraft:dye_blue"}, {I, "", I}, {"", W, ""}}, air = true},
+	{"ufo", "Flying Saucer", 22, 9, 2.6, 1.2, 1.2, {{"", G, ""}, {I, "afcraft:dye_cyan", I}, {"", I, ""}}, air = true},
 }
 
 local function in_water(pos) return core.get_item_group(core.get_node(pos).name, "water") > 0 end
+local function wet_at(pos) return in_water(vector.offset(pos, 0, -0.3, 0)) or in_water(vector.offset(pos, 0, 0.1, 0)) end
 
 for _, v in ipairs(FLEET) do
 	local kind, label, top, pickup, turn = v[1], v[2], v[3], v[4], v[5]
@@ -132,22 +147,26 @@ for _, v in ipairs(FLEET) do
 			local player = self.driver and core.get_player_by_name(self.driver)
 			local c = player and player:get_player_control() or {}
 			local ground = moveresult and moveresult.touching_ground
-			if c.sneak and not self.held and (not v.air or ground) then dismount(self) player, c = nil, {} end
+			if c.sneak and not self.held and (not (v.air or v.plane) or ground or (v.water and wet_at(pos))) then dismount(self) player, c = nil, {} end
 			if not (c.sneak or c.jump) then self.held = false end
 			local wet = in_water(vector.offset(pos, 0, 0.1, 0))
 			-- speed
 			local limit = top
-			if v.water and not wet and not in_water(vector.offset(pos, 0, -0.4, 0)) then limit = 1 end
+			local flying = v.plane and not ground and not wet_at(pos)
+			if flying then -- no water or road rules in the sky
+			elseif v.water and not wet and not in_water(vector.offset(pos, 0, -0.4, 0)) then limit = v.plane and top or 1 end
 			if not v.water and not v.air and wet then limit = 2 end
 			-- good roads are faster
 			if not v.water and not v.air and core.get_node(vector.offset(pos, 0, -0.4, 0)).name:find("^afcraft:road") then limit = limit * 1.3 end
 			local ask = player and afcraft.drive.read(player, v.air) or {}
+			if v.plane then ask.hand = false end
 			local s = self.speed
 			if ask.brake or ask.hand then
 				local stop = pickup * (ask.hand and 4 or 2.6) * dt
 				s = s > 0 and math.max(0, s - stop) or math.min(0, s + stop)
 			elseif ask.gas then s = s + pickup * (s < 0 and 2.2 or 1) * dt
 			elseif ask.reverse then s = s - pickup * (s > 0 and 2.2 or 0.8) * dt
+			elseif flying then s = s - s * math.min(1, dt * 0.03) -- planes keep cruising
 			else s = s - s * math.min(1, dt * 0.7) end
 			s = math.max(-limit * 0.4, math.min(limit, s))
 			-- walls stop the vehicle
@@ -165,7 +184,7 @@ for _, v in ipairs(FLEET) do
 			local want = (ask.left and 1 or 0) - (ask.right and 1 or 0)
 			-- easy driving: no wheel needed, the vehicle goes where you look
 			local follow = player and afcraft.drive.options(player).mode == "easy" and want == 0 and
-				(v.air or ask.gas or ask.reverse or math.abs(s) > 0.5)
+				(v.air or (not v.plane and (ask.gas or ask.reverse)) or math.abs(s) > 0.5)
 			if follow then
 				local diff = (player:get_look_horizontal() - yaw + math.pi) % (2 * math.pi) - math.pi
 				if math.abs(diff) > 0.02 then
@@ -197,6 +216,19 @@ for _, v in ipairs(FLEET) do
 			if v.air and player then
 				ay = 0
 				vy = c.jump and 5 or (c.sneak and not self.held and -5 or 0)
+			elseif v.plane and player and (flying or math.abs(s) >= v.plane) then
+				-- look up to climb, down to dive; space and sneak work too
+				ay = 0
+				if s >= v.plane * 0.8 then
+					vy = -math.sin(player:get_look_vertical() - 0.12) * s * 0.8
+					if c.jump and not afcraft.drive.is_touch(self.driver) then vy = 7 end
+					if c.sneak and not self.held then vy = -7 end
+					if not flying and vy < 0.5 then vy, ay = 0, -12 end
+				else
+					vy = -3 -- too slow: glide gently down
+				end
+			elseif v.plane and flying then
+				ay, vy = 0, -3
 			elseif v.water and wet then
 				ay, vy = 0, 1.2
 			elseif v.water and in_water(vector.offset(pos, 0, -0.15, 0)) then

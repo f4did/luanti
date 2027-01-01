@@ -3,7 +3,7 @@ import os, json, struct, math
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/games/afcraft/mods/afcraft/models/'
 PEOPLE = ['player_m', 'player_f', 'villager_farmer', 'villager_mason', 'villager_trader', 'villager_doctor', 'villager_officer', 'villager_police', 'villager_policewoman', 'villager_firefighter', 'villager_nurse',
           'villager_teacher', 'villager_chef', 'villager_shopkeeper', 'villager_librarian', 'villager_banker', 'villager_petkeeper', 'villager_man',
-          'villager_woman', 'villager_guard', 'villager_king', 'villager_queen', 'villager_butler', 'thief', 'watcher']
+          'villager_woman', 'villager_pilot', 'villager_air_hostess', 'villager_steward', 'villager_ground_crew', 'villager_astronaut', 'villager_scientist', 'villager_engineer', 'villager_painter', 'villager_singer', 'villager_gardener', 'villager_grandma', 'villager_grandpa', 'villager_boy', 'villager_girl', 'villager_clown', 'villager_ninja', 'villager_guard', 'villager_king', 'villager_queen', 'villager_butler', 'thief', 'watcher']
 ANIMALS = ['woolly', 'woolly_m', 'clucker', 'clucker_m', 'gloom', 'zib', 'dog', 'cat', 'rabbit', 'parrot']
 
 def boxes(path):

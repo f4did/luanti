@@ -8,7 +8,7 @@ afcraft.lift = L
 local function host(name) return core.is_singleplayer() or name == core.settings:get("name") end
 
 ---------------------------------------------------------------- lifts
-core.register_node("afcraft:lift", {description = "Lift Floor\nPlace one on each floor, one above another.\nStand on it and press up or down.",
+core.register_node("afcraft:lift", {description = "Lift Floor\nPlace one on each floor, one above another.\nWalk into the cabin and press up or down.",
 	af_cat = "build", tiles = {"af_lift_top.png", "af_lift_side.png", "af_lift_side.png"}, paramtype = "light",
 	light_source = 6, groups = {stone = 2}, sounds = S.metal or S.stone,
 	on_rightclick = function(pos, _, player)
@@ -37,10 +37,136 @@ function L.floors(pos)
 	return list
 end
 
-local function ride(player, to)
-	player:set_pos({x = to.x, y = to.y + 0.55, z = to.z})
-	core.sound_play("af_lift", {to_player = player:get_player_name(), gain = 0.4}, true)
+-- one cabin per shaft; it waits at a floor, doors open, and travels when asked
+local cabins, trips = {}, {} -- "x,z" -> object; "x,z" -> trip under way
+local SPEED, DOOR = 4, 0.5
+local function column(p) return p.x .. "," .. p.z end
+local function floor_spot(p) return vector.new(p.x, p.y + 0.5, p.z) end
+local function doors(obj, shut) obj:set_properties({mesh = shut and "af_lift_car_shut.obj" or "af_lift_car.obj"}) end
+
+-- the side of the shaft that is open faces the cabin's door
+local function facing(p)
+	for _, d in ipairs({{0, -1}, {-1, 0}, {1, 0}, {0, 1}}) do
+		local def = core.registered_nodes[core.get_node({x = p.x + d[1], y = p.y + 1, z = p.z + d[2]}).name]
+		if def and not def.walkable then return core.dir_to_yaw(vector.new(d[1], 0, d[2])) end
+	end
+	return 0
 end
+
+local function cabin_at(pad)
+	local key = column(pad)
+	local obj = cabins[key]
+	if obj and obj:get_pos() then return obj end
+	obj = core.add_entity(floor_spot(pad), "afcraft:lift_car")
+	if obj then obj:set_yaw(facing(pad)); cabins[key] = obj end
+	return obj
+end
+
+core.register_entity("afcraft:lift_car", {
+	initial_properties = {visual = "mesh", mesh = "af_lift_car.obj", textures = {"af_palette.png"}, visual_size = {x = 1, y = 1},
+		physical = false, pointable = false, static_save = false, backface_culling = false, glow = 4},
+})
+
+local function release(t)
+	local player = t.rider and core.get_player_by_name(t.rider)
+	if player and player:get_attach() then
+		player:set_detach()
+		local to = vector.offset(t.to, 0, 0.55, 0)
+		player:set_pos(to)
+		core.after(0.15, function() if player:is_valid() then player:set_pos(to) end end)
+	end
+end
+
+-- send the cabin from where it is to another floor, with a rider or empty
+local function travel(obj, key, to, rider)
+	trips[key] = {obj = obj, to = to, rider = rider, stage = "close", t = 0}
+	doors(obj, true)
+	if rider then
+		local player = core.get_player_by_name(rider)
+		player:set_pos(obj:get_pos())
+		player:set_attach(obj, "", {x = 0, y = 1, z = 0}, {x = 0, y = 0, z = 0})
+		player:set_look_horizontal(obj:get_yaw())
+	end
+end
+
+local function ride(player, to, from)
+	local name = player:get_player_name()
+	from = from or L.pad_under(player) or to
+	local key = column(to)
+	if trips[key] or player:get_attach() or from.y == to.y then return false end
+	local obj = cabin_at(from)
+	if not obj then return false end
+	local at = obj:get_pos()
+	if math.abs(at.y - floor_spot(from).y) > 0.3 then
+		-- it is on another floor: call it first
+		travel(obj, key, from, nil)
+		trips[key].next = {rider = name, from = from, to = to}
+		core.chat_send_player(name, "[Lift] The lift is coming...")
+		return true
+	end
+	travel(obj, key, to, name)
+	core.sound_play("af_lift", {pos = at, gain = 0.5, max_hear_distance = 16}, true)
+	return true
+end
+L.ride, L.cabins, L.trips = ride, cabins, trips
+
+core.register_globalstep(function(dt)
+	dt = math.min(dt, 0.2)
+	for key, t in pairs(trips) do
+		local pos = t.obj:get_pos()
+		t.t = t.t + dt
+		if not pos then
+			release(t); trips[key] = nil
+		elseif t.stage == "close" and t.t >= DOOR then
+			t.stage = "move"
+		elseif t.stage == "move" then
+			local goal = floor_spot(t.to).y
+			local left = goal - pos.y
+			if math.abs(left) < 0.06 then
+				t.obj:set_velocity(vector.zero()); t.obj:set_pos(floor_spot(t.to))
+				t.stage, t.t = "open", 0
+			else
+				local speed = math.max(0.6, math.min(SPEED, math.abs(left) * 2.5, (t.t - DOOR) * 4 + 0.8))
+				t.obj:set_velocity(vector.new(0, speed * (left > 0 and 1 or -1), 0))
+				if math.abs(left) < speed * dt * 1.5 then t.obj:set_velocity(vector.zero()); t.obj:set_pos(floor_spot(t.to)) end
+			end
+		elseif t.stage == "open" and t.t >= 0.4 then
+			doors(t.obj, false)
+			release(t)
+			trips[key] = nil
+			local n = t.next
+			local player = n and core.get_player_by_name(n.rider)
+			-- only if the caller is still waiting by the shaft
+			if player and vector.distance(player:get_pos(), n.from) < 3 then ride(player, n.to, n.from) end
+		end
+	end
+end)
+
+-- put the cabin into shafts near players, and take away the far ones
+local scan = 0
+core.register_globalstep(function(dt)
+	scan = scan + dt
+	if scan < 1.5 then return end
+	scan = 0
+	local players = core.get_connected_players()
+	for _, player in ipairs(players) do
+		local p = vector.round(player:get_pos())
+		local found = core.find_nodes_in_area(vector.offset(p, -14, -3, -14), vector.offset(p, 14, 3, 14), "afcraft:lift")
+		for _, pad in ipairs(found) do
+			local obj = cabins[column(pad)]
+			if not (obj and obj:get_pos()) and open_above(pad) then cabin_at(pad) end
+		end
+	end
+	for key, obj in pairs(cabins) do
+		local pos = obj:get_pos()
+		local near = false
+		for _, player in ipairs(players) do
+			if pos and vector.distance(player:get_pos(), pos) < 60 then near = true end
+		end
+		local gone = pos and core.get_node(vector.round(vector.offset(pos, 0, -0.5, 0))).name ~= "afcraft:lift"
+		if not trips[key] and (not near or gone) then obj:remove(); cabins[key] = nil end
+	end
+end)
 
 -- dir 1 goes up one floor, -1 goes down one
 function L.go(player, pad, dir)
@@ -48,12 +174,17 @@ function L.go(player, pad, dir)
 	for i, p in ipairs(list) do
 		if p.y == pad.y then
 			local to = list[i + dir]
-			if to then ride(player, to) end
+			if to then ride(player, to, pad) end
 			return to ~= nil
 		end
 	end
 	return false
 end
+
+core.register_on_leaveplayer(function(player)
+	local name = player:get_player_name()
+	for _, t in pairs(trips) do if t.rider == name then release(t); t.rider = nil end end
+end)
 
 local panels = {}
 function L.panel(player, pos)
@@ -72,13 +203,21 @@ function L.panel(player, pos)
 	end
 	core.show_formspec(name, "afcraft:lift", table.concat(fs))
 end
+-- the floor of this shaft that the player is nearest to
+local function pos_of(player, list)
+	local best = list[1]
+	for _, p in ipairs(list) do
+		if math.abs(player:get_pos().y - p.y) < math.abs(player:get_pos().y - best.y) then best = p end
+	end
+	return best
+end
 core.register_on_player_receive_fields(function(player, formname, fields)
 	if formname ~= "afcraft:lift" then return end
 	local list = panels[player:get_player_name()] or {}
 	for i, p in ipairs(list) do
 		if fields["floor_" .. i] then
 			-- only from beside the lift
-			if vector.distance(player:get_pos(), {x = p.x, y = player:get_pos().y, z = p.z}) < 6 then ride(player, p) end
+			if vector.distance(player:get_pos(), {x = p.x, y = player:get_pos().y, z = p.z}) < 6 then ride(player, p, pos_of(player, list)) end
 		end
 	end
 	return true
@@ -87,9 +226,13 @@ end)
 -- the lift floor the player is standing on (or has just hopped off)
 function L.pad_under(player)
 	local pos = player:get_pos()
-	for dy = 0.1, 1.7, 0.8 do
+	-- straight down from the feet; a hop may already have started, so look a little way
+	for dy = 0.1, 1.8, 0.4 do
 		local p = vector.round({x = pos.x, y = pos.y - dy, z = pos.z})
-		if core.get_node(p).name == "afcraft:lift" then return p end
+		local name = core.get_node(p).name
+		if name == "afcraft:lift" then return p end
+		local def = core.registered_nodes[name]
+		if def and def.walkable then return end -- solid ground that is not a lift
 	end
 end
 
