@@ -80,25 +80,18 @@ local function write(name, list, before)
 	return skipped
 end
 
--- watch: build from the ground up over a few seconds instead of all at once
-local function apply(name, changes, record, finished, watch)
-	local before, skipped, at = {}, 0, 0
-	local size = watch and math.max(200, math.ceil(#changes / 45)) or math.max(1, #changes)
-	local function step()
-		local list = {}
-		for i = at + 1, math.min(at + size, #changes) do list[#list + 1] = changes[i] end
-		at = at + size
-		if #list > 0 then skipped = skipped + write(name, list, before) end
-		if at < #changes then core.after(0.15, step) return end
-		if record then
-			undo[name] = undo[name] or {}
-			table.insert(undo[name], before)
-			if #undo[name] > UNDO_STEPS then table.remove(undo[name], 1) end
-		end
-		say(name, #before .. " blocks changed." .. (skipped > 0 and (" " .. skipped .. " skipped.") or ""))
-		if finished then finished() end
-	end
-	step()
+local function remember(name, before)
+	undo[name] = undo[name] or {}
+	table.insert(undo[name], before)
+	if #undo[name] > UNDO_STEPS then table.remove(undo[name], 1) end
+end
+
+local function apply(name, changes, record, finished)
+	local before = {}
+	local skipped = #changes > 0 and write(name, changes, before) or 0
+	if record then remember(name, before) end
+	say(name, #before .. " blocks changed." .. (skipped > 0 and (" " .. skipped .. " skipped.") or ""))
+	if finished then finished() end
 end
 
 local actions = {}
@@ -207,4 +200,5 @@ core.register_on_leaveplayer(function(player)
 	sel[name], clip[name], undo[name] = nil, nil, nil
 end)
 
-afcraft.builder = {sel = sel, run = run, apply = apply, selection = selection}
+afcraft.builder = {sel = sel, run = run, apply = apply, selection = selection,
+	write = write, writable = writable, remember = remember}

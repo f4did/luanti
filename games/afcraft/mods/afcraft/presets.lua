@@ -494,17 +494,17 @@ end
 local function say(name, text) core.chat_send_player(name, "[Buildings] " .. text) end
 local busy = {}
 
-local function place(name, id, done, watch)
+local function place(name, id, done, workers)
 	local player = core.get_player_by_name(name)
 	if not player then return end
 	if not core.is_creative_enabled(name) then return say(name, "Ready-made buildings work in Creative worlds only.") end
-	if busy[name] then return say(name, "Still building the last one.") end
+	if busy[name] then return say(name, "Still building the last one. Open Buildings to finish or stop it.") end
 	local c = design(id)
 	if not c then return say(name, "That design no longer exists.") end
 	local changes, world = plan(player, c)
 	local lo, hi = bounds_of(changes)
 	busy[name] = true
-	say(name, "Building...")
+	say(name, workers and "The building crew is on the way..." or "Building...")
 	-- generate the land first, so nothing is lost at unexplored edges
 	core.emerge_area(lo, hi, function(_, _, left)
 		if left ~= 0 then return end
@@ -517,7 +517,7 @@ local function place(name, id, done, watch)
 				local old = core.get_node(ch.pos)
 				if old.name ~= ch.node.name or old.param2 ~= ch.node.param2 then needed[#needed + 1] = ch end
 			end
-			afcraft.builder.apply(name, needed, true, function()
+			local function finished()
 			busy[name] = nil
 			for _, s in ipairs(c.signs) do
 				local pos = world(s.x, s.y, s.z)
@@ -541,7 +541,11 @@ local function place(name, id, done, watch)
 				if obj then obj:set_yaw(facing + (e[4] == "afcraft:train" and -math.pi / 2 or math.pi)) end
 			end
 			if done then done() end
-			end, watch)
+			end
+			if not workers then return afcraft.builder.apply(name, needed, true, finished) end
+			local label = id
+			for _, e in ipairs(LIST) do if e[1] == id then label = e[2]:gsub("^.-: ", ""):gsub(" %(.-%)$", "") end end
+			afcraft.crew.start(name, label, needed, finished, function() busy[name] = nil end)
 		end)
 	end)
 end
@@ -614,7 +618,8 @@ local function show(name)
 		("textlist[0.5,0.9;5.4,7;list;%s;%d]"):format(table.concat(labels, ","), chosen[name]) ..
 		"label[6.3,1.2;" .. F(sel.label) .. "]" ..
 		("label[6.3,1.8;%d wide, %d deep]"):format(c.w, c.d) ..
-		"button_exit[6.3,2.4;4.2,0.9;place;Build now]button_exit[6.3,3.5;4.2,0.9;watch;Watch it rise]" ..
+		(afcraft.crew.jobs[name] and "button_exit[6.3,2.4;4.2,0.9;crew_finish;Finish it now]button_exit[6.3,3.5;4.2,0.9;crew_stop;Stop building]"
+			or "button_exit[6.3,2.4;4.2,0.9;place;Build with workers]button_exit[6.3,3.5;4.2,0.9;instant;Build instantly]") ..
 		"button_exit[6.3,4.6;4.2,0.9;outline;Show outline]button_exit[6.3,5.7;4.2,0.9;undo;Undo last build]" ..
 		(sel.own and "button[6.3,6.8;4.2,0.9;delete;Delete this design]" or "") ..
 		"label[0.5,8.4;Save your own: mark two corners with the Builder Wand, then type a name.]" ..
@@ -633,8 +638,10 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		if ev.index and list[ev.index] then redraw = chosen[name] ~= ev.index; chosen[name] = ev.index end
 	end
 	local sel = list[chosen[name] or 1]
-	if fields.place and sel then place(name, sel.id)
-	elseif fields.watch and sel then place(name, sel.id, nil, true)
+	if fields.crew_finish then afcraft.crew.finish(name)
+	elseif fields.crew_stop then afcraft.crew.stop(name)
+	elseif fields.place and sel then place(name, sel.id, nil, true)
+	elseif fields.instant and sel then place(name, sel.id)
 	elseif fields.outline and sel then outline(name, sel.id)
 	elseif fields.undo then afcraft.builder.run(name, "undo")
 	elseif fields.delete and sel and sel.own then

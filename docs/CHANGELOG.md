@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23
+- Ready-made buildings are now put up live by construction workers, over one to ten minutes by size.
+  A bar shows progress; in Buildings you can finish at once or stop and put the ground back.
+- "Build instantly" is still there. This replaces "Watch it rise".
+
 ## 0.22
 - Buildings appear in seconds: the builder writes them in one go. "Watch it rise" builds floor by floor instead.
 - A dragon you can ride; break or place makes it breathe fire (nothing burns).

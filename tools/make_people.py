@@ -148,6 +148,7 @@ PEOPLE = {
     'librarian': person(False, hair=GREY, shirt=(120, 92, 150), legs=(80, 68, 70), mark='tie', glasses=True),
     'banker': person(False, hair=BLACK, shirt=(46, 52, 70), legs=(40, 44, 58), mark='tie', shoes=(24, 20, 20)),
     'petkeeper': person(True, hair=AUBURN, shirt=(250, 190, 80), legs=(84, 120, 170), mark='apron', hat=(120, 200, 110)),
+    'worker': person(False, hair=BLACK, shirt=(244, 128, 30), legs=(52, 72, 116), hat=(252, 206, 40), cap='helmet', mark='stripes', moustache=True),
     'man': person(False, hair=BROWN, shirt=(70, 130, 200), legs=(58, 64, 90), mark='zip'),
     'woman': person(True, hair=BLACK, shirt=(236, 100, 140), legs=(90, 70, 110), skirt=(130, 90, 180), hat=(255, 220, 90)),
 }
