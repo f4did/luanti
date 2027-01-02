@@ -61,7 +61,7 @@ icon = Image.open(REPO / "games/afcraft/menu/icon.png").convert("RGBA")
 big = icon.resize((256, 256), Image.LANCZOS)
 big.save(E / "misc/luanti-icon.ico", sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
 icon.resize((128, 128), Image.LANCZOS).save(E / "misc/luanti-xorg-icon-128.png")
-icon.resize((128, 128), Image.LANCZOS).save(E / "textures/base/pack/logo.png")
+shutil.copy(REPO / "tools/art/wordmark.png", E / "textures/base/pack/logo.png")  # name only inside the app
 
 # Android: package, library, data folder, labels, icon
 java = E / "android/app/src/main/java"
@@ -79,11 +79,11 @@ edit("android/settings.gradle", ('"Luanti"', '"AFCRAFT"'))
 edit("android/app/build.gradle", ("luanti.mo", "afcraft.mo"), ("luanti.po", "afcraft.po"), required=False)
 edit("android/app/build.gradle",
      ("versionCode versionMajor * 1000000 + versionMinor * 10000 + versionPatch * 100 + versionBuild",
-      "versionCode 5180218"))
+      "versionCode 5180219"))
 edit("android/app/src/main/java/org/afcraft/game/GameActivity.java",
      ('"/libluanti.so"', '"/libafcraft.so"'), ('"luanti"', '"afcraft"'))
 edit("android/app/build.gradle",
-     ('versionName "${versionMajor}.${versionMinor}.${versionPatch}"', 'versionName "0.23"'),
+     ('versionName "${versionMajor}.${versionMinor}.${versionPatch}"', 'versionName "0.24"'),
      ('from "${projRoot}/textures/base/pack" into "${assetsFolder}/textures/base/pack"\n\t\t}',
       'from "${projRoot}/textures/base/pack" into "${assetsFolder}/textures/base/pack"\n\t\t}\n'
       '\t\tcopy {\n\t\t\tfrom "${projRoot}/games/afcraft" into "${assetsFolder}/games/afcraft"\n\t\t}'))

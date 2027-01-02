@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.24
+
+- App icon is the supplied AFCRAFT artwork, uncropped and without a border. One figure belonging to another game is blended into the background.
+- The Windows program and the in-app texture pack no longer show the old engine icon.
+- Inside the app the start screen and splash show only the AFCRAFT text.
+- Ready-made buildings: category tabs and a search box.
+- Start screen tips wrap instead of being cut off.
+
 ## 0.23
 - Ready-made buildings are now put up live by construction workers, over one to ten minutes by size.
   A bar shows progress; in Buildings you can finish at once or stop and put the ground back.

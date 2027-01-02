@@ -599,46 +599,103 @@ local function save(name, title)
 end
 
 ---------------------------------------------------------------- screen
-local chosen = {}
-local function entries()
+-- one tab per kind of building; the first matching word in the design's id decides
+local CATS = {{"all", "All"}, {"tall", "Tall"}, {"homes", "Homes"}, {"city", "City"}, {"travel", "Travel"},
+	{"village", "Village"}, {"fun", "Fun"}, {"mine", "Mine"}}
+local WORDS = {
+	{"tall", {"tower", "needle", "lighthouse"}},
+	{"travel", {"car_park", "airport", "jumbo", "jet", "cargo", "ship", "train", "railway", "metro", "harbour", "race_track", "bridge", "station_space"}},
+	{"city", {"police", "fire_station", "hospital", "school", "bank", "shop", "mall", "market", "hotel", "court", "museum", "dhaba", "studio", "bakery", "pizza", "cafe", "restaurant", "cinema", "gym", "petrol", "bus_stop", "crossroads", "office", "university", "showroom", "city", "plaza", "fountain", "park_city", "clock"}},
+	{"village", {"village", "cottage", "mud_hut", "timber", "windmill", "farm", "town", "_farm", "trading"}},
+	{"homes", {"home", "house", "villa", "cabin", "haveli", "apartments", "flats", "camp", "bedroom", "storage", "base"}},
+}
+local function category(id)
+	if id == "water_park" or id == "park" or id == "playground" then return "fun" end
+	for _, w in ipairs(WORDS) do
+		for _, word in ipairs(w[2]) do if id:find(word, 1, true) then return w[1] end end
+	end
+	return "fun"
+end
+
+local view = {} -- player name -> {cat, find, id}
+local function entries(name)
+	local v = view[name]
 	local t = {}
-	for _, e in ipairs(LIST) do t[#t + 1] = {id = e[1], label = e[2]} end
-	for _, n in ipairs(custom()) do t[#t + 1] = {id = n, label = "My design: " .. n, own = true} end
+	local function add(id, label, own)
+		local cat = own and "mine" or category(id)
+		if (v.cat == "all" or v.cat == cat) and (v.find == "" or label:lower():find(v.find, 1, true)) then
+			t[#t + 1] = {id = id, label = label, own = own}
+		end
+	end
+	for _, e in ipairs(LIST) do add(e[1], e[2]) end
+	for _, n in ipairs(custom()) do add(n, "My design: " .. n, true) end
 	return t
+end
+local function selected(name, list)
+	for i, e in ipairs(list) do if e.id == view[name].id then return i, e end end
+	if list[1] then view[name].id = list[1].id end
+	return 1, list[1]
 end
 
 local function show(name)
 	if not core.is_creative_enabled(name) then return say(name, "Ready-made buildings work in Creative worlds only.") end
-	local list, labels = entries(), {}
-	chosen[name] = math.min(chosen[name] or 1, #list)
+	view[name] = view[name] or {cat = "all", find = ""}
+	local v = view[name]
+	local list, labels = entries(name), {}
+	local index, sel = selected(name, list)
 	for i, e in ipairs(list) do labels[i] = F(e.label) end
-	local sel = list[chosen[name]]
-	local c = design(sel.id)
-	core.show_formspec(name, "afcraft:presets", "formspec_version[4]size[11,10.6]label[0.5,0.5;Ready-made buildings]" ..
-		("textlist[0.5,0.9;5.4,7;list;%s;%d]"):format(table.concat(labels, ","), chosen[name]) ..
-		"label[6.3,1.2;" .. F(sel.label) .. "]" ..
-		("label[6.3,1.8;%d wide, %d deep]"):format(c.w, c.d) ..
-		(afcraft.crew.jobs[name] and "button_exit[6.3,2.4;4.2,0.9;crew_finish;Finish it now]button_exit[6.3,3.5;4.2,0.9;crew_stop;Stop building]"
-			or "button_exit[6.3,2.4;4.2,0.9;place;Build with workers]button_exit[6.3,3.5;4.2,0.9;instant;Build instantly]") ..
-		"button_exit[6.3,4.6;4.2,0.9;outline;Show outline]button_exit[6.3,5.7;4.2,0.9;undo;Undo last build]" ..
-		(sel.own and "button[6.3,6.8;4.2,0.9;delete;Delete this design]" or "") ..
-		"label[0.5,8.4;Save your own: mark two corners with the Builder Wand, then type a name.]" ..
-		"field[0.5,8.9;6,0.8;title;;]field_close_on_enter[title;false]button[6.7,8.9;3.8,0.8;save;Save my design]" ..
-		"label[0.5,10.1;Land in the way is replaced. Chests holding items are kept.]")
+	local fs = {"formspec_version[4]size[12,11.4]style_type[label;font=bold;font_size=+4]label[0.5,0.6;Ready-made buildings]",
+		"style_type[label;font=normal;font_size=+0]",
+		"field[6.6,0.3;3.4,0.65;find;;" .. F(v.find) .. "]field_close_on_enter[find;false]button[10.1,0.3;1.4,0.65;search;Find]"}
+	for i, c in ipairs(CATS) do
+		if c[1] == v.cat then fs[#fs + 1] = "style[cat_" .. c[1] .. ";bgcolor=#ffb02e;textcolor=#ffffff;font=bold]" end
+		fs[#fs + 1] = ("button[%f,1.25;1.33,0.7;cat_%s;%s]"):format(0.5 + (i - 1) * 1.38, c[1], c[2])
+	end
+	fs[#fs + 1] = ("textlist[0.5,2.2;6.2,6.9;list;%s;%d]"):format(table.concat(labels, ","), index)
+	fs[#fs + 1] = ("label[7.1,2.4;%d designs]"):format(#list)
+	local job = afcraft.crew.jobs[name]
+	if sel then
+		local c = design(sel.id)
+		fs[#fs + 1] = "textarea[7.1,2.75;4.4,0.9;;;" .. F(sel.label) .. "]" ..
+			("label[7.1,3.9;%d wide, %d deep]"):format(c.w, c.d)
+		if not job then
+			fs[#fs + 1] = "style[place;bgcolor=#ffb02e;font=bold]button_exit[7.1,4.3;4.4,1;place;Build with workers]" ..
+				"button_exit[7.1,5.45;4.4,0.8;instant;Build instantly]button_exit[7.1,6.35;4.4,0.8;outline;Show outline]"
+		end
+		if sel.own then fs[#fs + 1] = "button[7.1,8.3;4.4,0.8;delete;Delete this design]" end
+	else
+		fs[#fs + 1] = "label[7.1,3.2;Nothing here yet.]"
+	end
+	if job then
+		fs[#fs + 1] = "button_exit[7.1,4.3;4.4,1;crew_finish;Finish it now]button_exit[7.1,5.45;4.4,0.8;crew_stop;Stop building]"
+	end
+	fs[#fs + 1] = "button_exit[7.1,7.25;4.4,0.8;undo;Undo last build]" ..
+		"label[0.5,9.5;Save your own: mark two corners with the Builder Wand, then type a name.]" ..
+		"field[0.5,9.8;6.2,0.7;title;;]field_close_on_enter[title;false]button[7.1,9.8;4.4,0.7;save;Save my design]" ..
+		"label[0.5,10.95;Land in the way is replaced. Chests holding items are kept.]"
+	core.show_formspec(name, "afcraft:presets", table.concat(fs))
 end
 
 core.register_on_player_receive_fields(function(player, formname, fields)
 	if formname ~= "afcraft:presets" then return end
 	local name = player:get_player_name()
 	if not core.is_creative_enabled(name) then return true end
-	local list = entries()
+	view[name] = view[name] or {cat = "all", find = ""}
+	local v = view[name]
+	local list = entries(name)
 	local redraw = false
 	if fields.list then
 		local ev = core.explode_textlist_event(fields.list)
-		if ev.index and list[ev.index] then redraw = chosen[name] ~= ev.index; chosen[name] = ev.index end
+		if ev.index and list[ev.index] then redraw = v.id ~= list[ev.index].id; v.id = list[ev.index].id end
 	end
-	local sel = list[chosen[name] or 1]
-	if fields.crew_finish then afcraft.crew.finish(name)
+	local _, sel = selected(name, list)
+	for _, c in ipairs(CATS) do
+		if fields["cat_" .. c[1]] then v.cat, redraw = c[1], true end
+	end
+	if fields.search or fields.key_enter_field == "find" then
+		v.find, redraw = (fields.find or ""):lower():sub(1, 30), true
+		v.cat = "all"
+	elseif fields.crew_finish then afcraft.crew.finish(name)
 	elseif fields.crew_stop then afcraft.crew.stop(name)
 	elseif fields.place and sel then place(name, sel.id, nil, true)
 	elseif fields.instant and sel then place(name, sel.id)
@@ -646,7 +703,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	elseif fields.undo then afcraft.builder.run(name, "undo")
 	elseif fields.delete and sel and sel.own then
 		storage:set_string("design:" .. sel.id, "")
-		chosen[name], redraw = 1, true
+		v.id, redraw = nil, true
 	elseif fields.save or fields.key_enter_field == "title" then
 		redraw = save(name, fields.title) or false
 	end
@@ -664,7 +721,7 @@ core.register_chatcommand("buildings", {description = "Ready-made buildings (Cre
 	func = function(name) show(name) return true end})
 core.register_on_leaveplayer(function(player)
 	local name = player:get_player_name()
-	chosen[name], busy[name] = nil, nil
+	view[name], busy[name] = nil, nil
 end)
 
-afcraft.presets = {list = LIST, place = place, show = show, save = save, design = design, plan = plan, make = make, canvas = canvas, block = block} -- also used by tests
+afcraft.presets = {list = LIST, place = place, show = show, category = category, save = save, design = design, plan = plan, make = make, canvas = canvas, block = block} -- also used by tests

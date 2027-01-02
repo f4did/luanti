@@ -1,6 +1,6 @@
 -- AFCRAFT start screen and menus
 -- SPDX-License-Identifier: LGPL-2.1-or-later
-local GAME, VERSION = "afcraft", "0.23"
+local GAME, VERSION = "afcraft", "0.24"
 
 -- nicer light and moving leaves, set once; after that the Settings screen is in charge
 if core.settings:get("afcraft_gfx") ~= "1" then
@@ -88,8 +88,7 @@ function screens.home(data)
 	local fs = frame(16, 10.4)
 	data.tip = data.tip or math.random(#TIPS)
 	fs[#fs + 1] = animated(8.1, 0.55, 7.6, 7.6, "island", 12, 160)
-	fs[#fs + 1] = ("image[0.5,0.3;1.85,1.85;%s]"):format(art("emblem"))
-	fs[#fs + 1] = animated(2.5, 0.65, 5.4, 1.17, "logo_shine", 30, 70)
+	fs[#fs + 1] = animated(0.65, 0.5, 7.1, 1.54, "logo_shine", 30, 70)
 	fs[#fs + 1] = "style_type[label;font=bold;font_size=+3]label[0.75,2.45;" .. E("Build.  Explore.  Survive.") ..
 		"]style_type[label;font=normal;font_size=+0]"
 
@@ -117,8 +116,8 @@ function screens.home(data)
 	icon(fs, 1.2, y + 0.13, "power")
 
 	panel(fs, 8.3, 8.3, 7.2, 1.35)
-	fs[#fs + 1] = "style_type[label;font=bold;textcolor=#ffc348]label[8.7,8.7;DID YOU KNOW]style_type[label;font=normal;textcolor=#ffffff]"
-	fs[#fs + 1] = "label[8.7,9.22;" .. E(TIPS[data.tip]) .. "]"
+	fs[#fs + 1] = "style_type[label;font=bold;textcolor=#ffc348]label[8.7,8.6;DID YOU KNOW]style_type[label;font=normal;textcolor=#ffffff]"
+	fs[#fs + 1] = "style_type[label;font_size=-1]label[8.7,8.84;6.6,0.75;" .. E(TIPS[data.tip]) .. "]style_type[label;font_size=+0]"
 	fs[#fs + 1] = "style_type[label;textcolor=#9aa8d8]label[0.6,10.05;AFCRAFT " .. VERSION .. "  -  works fully offline]style_type[label;textcolor=#ffffff]"
 	return fs
 end
