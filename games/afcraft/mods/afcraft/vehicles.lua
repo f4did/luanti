@@ -14,7 +14,7 @@ local LOW = {bicycle = 0, motorbike = 0, scooter = -1, auto_rickshaw = -5, conve
 	-- in a plane you sit in the open cockpit on top
 	prop_plane = 7, biplane = 6, private_jet = 9, airliner = 15, fighter_jet = 5, seaplane = 7, rocket_plane = 7,
 	paper_plane = -1, balloon = -6, ufo = 2,
-	sultan = -6, sultan_coupe = -6, rosso = -8, rosso_spider = -6, toofan = -8, nawab = -3}
+	sultan = -6, sultan_coupe = -6, rosso = -8, rosso_spider = -6, toofan = -8, nawab = -3, dragon = 14}
 local function mount(self, player, seat)
 	local name = player:get_player_name()
 	if rider_of[name] or self.driver or player:get_attach() then return end
@@ -154,6 +154,7 @@ local FLEET = {
 	{"rosso_spider", "Rosso Spider", 28, 15, 2.8, 0.8, 1.0, {shapeless = {"afcraft:rosso", "afcraft:glass"}}},
 	{"toofan", "Toofan Hypercar", 36, 18, 2.7, 0.8, 1.15, {shapeless = {"afcraft:supercar", "afcraft:iron_ingot"}}},
 	{"nawab", "Nawab Luxury SUV", 17, 8, 2.1, 0.85, 2.0, {shapeless = {"afcraft:jeep", "afcraft:glass"}}},
+	{"dragon", "Dragon", 24, 10, 2.4, 0.9, 2.2, {shapeless = {"afcraft:airship", "afcraft:crystal"}}, air = true},
 }
 
 local function in_water(pos) return core.get_item_group(core.get_node(pos).name, "water") > 0 end
@@ -185,6 +186,7 @@ for _, v in ipairs(FLEET) do
 			local ground = moveresult and moveresult.touching_ground
 			if c.sneak and not self.held and (not (v.air or v.plane) or ground or (v.water and wet_at(pos))) then dismount(self) player, c = nil, {} end
 			if not (c.sneak or c.jump) then self.held = false end
+			if kind == "dragon" then afcraft.fun.dragon(self, dt, player, c) end
 			local wet = in_water(vector.offset(pos, 0, 0.1, 0))
 			-- speed
 			local limit = top

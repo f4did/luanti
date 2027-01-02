@@ -494,7 +494,7 @@ end
 local function say(name, text) core.chat_send_player(name, "[Buildings] " .. text) end
 local busy = {}
 
-local function place(name, id, done)
+local function place(name, id, done, watch)
 	local player = core.get_player_by_name(name)
 	if not player then return end
 	if not core.is_creative_enabled(name) then return say(name, "Ready-made buildings work in Creative worlds only.") end
@@ -512,8 +512,8 @@ local function place(name, id, done)
 			if not core.get_player_by_name(name) then busy[name] = nil return end
 			local facing = player:get_look_horizontal()
 			local needed = {}
+			core.load_area(lo, hi)
 			for _, ch in ipairs(changes) do
-				core.load_area(ch.pos)
 				local old = core.get_node(ch.pos)
 				if old.name ~= ch.node.name or old.param2 ~= ch.node.param2 then needed[#needed + 1] = ch end
 			end
@@ -541,7 +541,7 @@ local function place(name, id, done)
 				if obj then obj:set_yaw(facing + (e[4] == "afcraft:train" and -math.pi / 2 or math.pi)) end
 			end
 			if done then done() end
-			end)
+			end, watch)
 		end)
 	end)
 end
@@ -614,9 +614,9 @@ local function show(name)
 		("textlist[0.5,0.9;5.4,7;list;%s;%d]"):format(table.concat(labels, ","), chosen[name]) ..
 		"label[6.3,1.2;" .. F(sel.label) .. "]" ..
 		("label[6.3,1.8;%d wide, %d deep]"):format(c.w, c.d) ..
-		"button_exit[6.3,2.4;4.2,0.9;place;Build in front of me]button_exit[6.3,3.5;4.2,0.9;outline;Show outline]" ..
-		"button_exit[6.3,4.6;4.2,0.9;undo;Undo last build]" ..
-		(sel.own and "button[6.3,5.7;4.2,0.9;delete;Delete this design]" or "") ..
+		"button_exit[6.3,2.4;4.2,0.9;place;Build now]button_exit[6.3,3.5;4.2,0.9;watch;Watch it rise]" ..
+		"button_exit[6.3,4.6;4.2,0.9;outline;Show outline]button_exit[6.3,5.7;4.2,0.9;undo;Undo last build]" ..
+		(sel.own and "button[6.3,6.8;4.2,0.9;delete;Delete this design]" or "") ..
 		"label[0.5,8.4;Save your own: mark two corners with the Builder Wand, then type a name.]" ..
 		"field[0.5,8.9;6,0.8;title;;]field_close_on_enter[title;false]button[6.7,8.9;3.8,0.8;save;Save my design]" ..
 		"label[0.5,10.1;Land in the way is replaced. Chests holding items are kept.]")
@@ -634,6 +634,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	end
 	local sel = list[chosen[name] or 1]
 	if fields.place and sel then place(name, sel.id)
+	elseif fields.watch and sel then place(name, sel.id, nil, true)
 	elseif fields.outline and sel then outline(name, sel.id)
 	elseif fields.undo then afcraft.builder.run(name, "undo")
 	elseif fields.delete and sel and sel.own then

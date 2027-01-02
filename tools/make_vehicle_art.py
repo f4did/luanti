@@ -252,6 +252,22 @@ model('nawab', cabin(.78, -1.35, .8, 'black', 'black', (-.05,-.8), waist=1.0, to
     (-.86,.35,-1.2,-.78,.46,.9,'silver'), (.78,.35,-1.2,.86,.46,.9,'silver'), (-.7,1.95,-1.1,.7,2.0,.5,'silver')]
     + wheels(.82, (-1.15,1.05), .36) + calipers(.82, (-1.15,1.05), .36) + lights(.78,-1.7,1.55,.82))
 
+def dragon(name, wing_y):
+    b = [(-.6,.6,-1.1,.6,1.5,1.0,'green'), (-.45,.5,-.9,.45,.6,.8,'gold'), (-.3,1.2,1.0,.3,1.8,1.6,'green'), (-.28,1.6,1.4,.28,2.3,1.9,'green'),
+        (-.38,2.0,1.7,.38,2.55,2.5,'green'), (-.26,2.0,2.5,.26,2.3,3.0,'green'), (-.26,1.92,2.4,.26,2.0,2.95,'gold'),
+        (-.39,2.3,2.15,-.24,2.45,2.35,'scarlet'), (.24,2.3,2.15,.39,2.45,2.35,'scarlet'),
+        (-.32,2.55,1.75,-.2,2.95,1.9,'gold'), (.2,2.55,1.75,.32,2.95,1.9,'gold'),
+        (-.4,.8,-2.0,.4,1.3,-1.1,'green'), (-.26,.9,-2.8,.26,1.2,-2.0,'green'), (-.14,.95,-3.5,.14,1.15,-2.8,'green'), (-.4,.98,-3.9,.4,1.1,-3.45,'scarlet')]
+    b += [(-.08,1.5,z,.08,1.72,z+.2,'gold') for z in (-1.0,-.6,.55)]
+    b += [(s*.62-.16,0,z,s*.62+.16,.9,z+.35,'green') for s in (-1,1) for z in (-.9,.5)]
+    for s in (-1, 1):  # wings in three steps, lifted towards the tip on the up beat
+        for i, (x0, x1, z0, z1) in enumerate(((.6,1.5,-.7,.8), (1.5,2.4,-.9,.6), (2.4,3.3,-1.1,.2))):
+            y = 1.25 + wing_y*(i+1)
+            a, c = sorted((s*x0, s*x1))
+            b += [(a,y,z0,c,y+.08,z1,'purple'), (a,y+.02,z1,c,y+.16,z1+.14,'green')]
+    model(name, b)
+dragon('dragon', -.18); dragon('dragon_up', .4)
+
 # rails: straight, curve, junction, crossing
 def rail(name, arms, curve=False):
     im = Image.new('RGBA', (16,16), (0,0,0,0)); d = ImageDraw.Draw(im)
@@ -311,6 +327,9 @@ def icon(name, body, kind='car'):
     elif kind == 'plane':
         d.rectangle((1,7,13,10), fill=c); d.polygon([(13,7),(15,9),(13,10)], fill=c); d.polygon([(1,7),(1,2),(5,7)], fill=c)
         d.polygon([(6,9),(10,9),(7,14),(5,14)], fill=COL['silver']+(255,)); d.rectangle((9,7,11,8), fill=g)
+    elif kind == 'dragon':
+        d.polygon([(2,7),(5,2),(9,8)], fill=COL['purple']+(255,)); d.ellipse((3,7,11,12), fill=c); d.line((10,9,13,5), fill=c, width=3)
+        d.rectangle((12,3,15,6), fill=c); d.point((13,4), fill=COL['scarlet']+(255,)); d.line((4,10,1,13), fill=c, width=2); d.line((6,12,6,14), fill=c); d.line((9,12,9,14), fill=c)
     elif kind == 'balloon':
         d.ellipse((3,0,13,10), fill=c); d.rectangle((6,0,9,10), fill=COL['yellow']+(255,)); d.line((5,9,6,12), fill=k); d.line((11,9,10,12), fill=k); d.rectangle((6,12,10,15), fill=COL['brown']+(255,))
     elif kind == 'ufo':
@@ -330,5 +349,5 @@ for n, col, kd in (('sedan','blue','car'), ('sports_car','red','car'), ('taxi','
                    ('school_bus','yellow','long'), ('double_decker','red','long'), ('tractor','red','truck'), ('garbage_truck','green','truck'), ('racing_car','blue','car'),
                    ('monster_truck','purple','truck'), ('speedboat','white','boat'), ('jet_ski','yellow','boat'), ('yacht','blue','boat'), ('cargo_plane','olive','plane'),
                    ('supersonic','white','plane'), ('glider','cyan','plane'), ('stunt_plane','purple','plane'), ('rescue_helicopter','red','heli'), ('airship','silver','balloon'), ('sultan','navy','car'), ('sultan_coupe','black','car'),
-                   ('rosso','scarlet','car'), ('rosso_spider','scarlet','car'), ('toofan','gold','car'), ('nawab','black','car')):
+                   ('rosso','scarlet','car'), ('rosso_spider','scarlet','car'), ('toofan','gold','car'), ('nawab','black','car'), ('dragon','green','dragon')):
     icon(n, col, kd)

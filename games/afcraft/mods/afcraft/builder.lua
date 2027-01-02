@@ -33,33 +33,72 @@ local function writable(pos, name)
 	return true
 end
 
-local SLICE = 2500 -- blocks laid per step, so a huge building never freezes the game
-
-local function apply(name, changes, record, finished)
-	local before, skipped, at = {}, 0, 0
-	local function slice()
-	for i = at + 1, math.min(at + SLICE, #changes) do
-		local c = changes[i]
-		core.load_area(c.pos)
-		local old = core.get_node(c.pos)
-		if old.name ~= "ignore" and writable(c.pos, name) then
-			before[#before + 1] = {pos = c.pos, node = old}
-			core.set_node(c.pos, c.node)
-		else
+-- Writes many blocks in one go: light and the picture on screen are worked out once,
+-- not once per block, so even a tower appears in seconds.
+local function write(name, list, before)
+	local lo, hi = vector.new(list[1].pos), vector.new(list[1].pos)
+	for _, c in ipairs(list) do
+		local p = c.pos
+		if p.x < lo.x then lo.x = p.x elseif p.x > hi.x then hi.x = p.x end
+		if p.y < lo.y then lo.y = p.y elseif p.y > hi.y then hi.y = p.y end
+		if p.z < lo.z then lo.z = p.z elseif p.z > hi.z then hi.z = p.z end
+	end
+	local vm = VoxelManip()
+	local emin, emax = vm:read_from_map(lo, hi)
+	local area = VoxelArea:new({MinEdge = emin, MaxEdge = emax})
+	local data, param2 = vm:get_data(), vm:get_param2_data()
+	local meta = {}
+	for _, p in ipairs(core.find_nodes_with_meta(lo, hi)) do meta[core.hash_node_position(p)] = p end
+	local ids, later, skipped = {}, {}, 0
+	local ignore = core.CONTENT_IGNORE
+	for _, c in ipairs(list) do
+		local p, node = c.pos, c.node
+		local i = area:index(p.x, p.y, p.z)
+		local old = data[i]
+		local kept = meta[core.hash_node_position(p)]
+		if old == ignore or core.is_protected(p, name) or (kept and not writable(p, name)) then
 			skipped = skipped + 1
+		else
+			local oldname = core.get_name_from_content_id(old)
+			before[#before + 1] = {pos = p, node = {name = oldname, param2 = param2[i]}}
+			local new, was = core.registered_nodes[node.name], core.registered_nodes[oldname]
+			-- blocks that set themselves up (chests, signs, desks...) are placed one by one
+			if (new and new.on_construct) or (was and (was.on_destruct or was.after_destruct)) then
+				later[#later + 1] = c
+			else
+				ids[node.name] = ids[node.name] or core.get_content_id(node.name)
+				data[i], param2[i] = ids[node.name], node.param2 or 0
+				if kept then core.get_meta(p):from_table(nil) end
+			end
 		end
 	end
-	at = at + SLICE
-	if at < #changes then core.after(0.05, slice) return end
-	if record then
-		undo[name] = undo[name] or {}
-		table.insert(undo[name], before)
-		if #undo[name] > UNDO_STEPS then table.remove(undo[name], 1) end
+	vm:set_data(data)
+	vm:set_param2_data(param2)
+	vm:write_to_map(true)
+	vm:update_liquids()
+	for _, c in ipairs(later) do core.set_node(c.pos, c.node) end
+	return skipped
+end
+
+-- watch: build from the ground up over a few seconds instead of all at once
+local function apply(name, changes, record, finished, watch)
+	local before, skipped, at = {}, 0, 0
+	local size = watch and math.max(200, math.ceil(#changes / 45)) or math.max(1, #changes)
+	local function step()
+		local list = {}
+		for i = at + 1, math.min(at + size, #changes) do list[#list + 1] = changes[i] end
+		at = at + size
+		if #list > 0 then skipped = skipped + write(name, list, before) end
+		if at < #changes then core.after(0.15, step) return end
+		if record then
+			undo[name] = undo[name] or {}
+			table.insert(undo[name], before)
+			if #undo[name] > UNDO_STEPS then table.remove(undo[name], 1) end
+		end
+		say(name, #before .. " blocks changed." .. (skipped > 0 and (" " .. skipped .. " skipped.") or ""))
+		if finished then finished() end
 	end
-	say(name, #before .. " blocks changed." .. (skipped > 0 and (" " .. skipped .. " skipped.") or ""))
-	if finished then finished() end
-	end
-	slice()
+	step()
 end
 
 local actions = {}

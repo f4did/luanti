@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.22
+- Buildings appear in seconds: the builder writes them in one go. "Watch it rise" builds floor by floor instead.
+- A dragon you can ride; break or place makes it breathe fire (nothing burns).
+- Jump Pad, Grappling Hook, Parachute and Fireworks. No fall damage just after a launch, swing or parachute.
+
 ## 0.21
 - AFCRAFT performance cars: Sultan RS, Sultan Coupe, Rosso V8, Rosso Spider, Toofan Hypercar, Nawab SUV.
 - Two showrooms (Sultan and Rosso) with salespeople who sell those cars.
