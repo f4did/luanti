@@ -77,12 +77,15 @@ local tab = {}
 local function boss(name)
 	return core.is_singleplayer() or name == core.settings:get("name") or core.check_player_privs(name, {server = true})
 end
+-- positions below are written for an 12 x 12 page and stretched to the menu size
+local function X(x) return 0.5 + (x - 0.5) * 1.309 end
+local function Y(y) return y * 1.1 end
 local function choice(fs, x, y, w, id, label, on)
 	if on then fs[#fs + 1] = ("style[%s;bgimg=af_gold.png;bgimg_hovered=af_gold_hover.png;textcolor=#3a2004]"):format(id) end
-	fs[#fs + 1] = ("button[%f,%f;%f,0.75;%s;%s]"):format(x, y, w, id, F(label))
+	fs[#fs + 1] = ("button[%f,%f;%f,0.8;%s;%s]"):format(X(x), Y(y), w * 1.309, id, F(label))
 end
 local function heading(fs, y, text)
-	fs[#fs + 1] = ("style_type[label;textcolor=#ffc348;font=bold]label[0.5,%f;%s]style_type[label;textcolor=#ffffff;font=normal]"):format(y, F(text))
+	fs[#fs + 1] = ("style_type[label;textcolor=#ffc348;font=bold]label[0.5,%f;%s]style_type[label;textcolor=#ffffff;font=normal]"):format(Y(y), F(text))
 end
 
 local function show(name, which)
@@ -90,7 +93,7 @@ local function show(name, which)
 	if not player then return end
 	tab[name] = which or tab[name] or "world"
 	local t = tab[name]
-	local fs = {"formspec_version[6]size[12,12]style_type[label;font=bold;font_size=+6]label[0.5,0.65;Settings]style_type[label;font=normal;font_size=+0]"}
+	local fs = {"formspec_version[6]size[" .. afcraft.MENU .. "]style_type[label;font=bold;font_size=+6]label[0.5,0.65;Settings]style_type[label;font=normal;font_size=+0]"}
 	for i, e in ipairs({{"world", "World"}, {"drive", "Driving"}, {"people", "People"}, {"graphics", "Graphics"}}) do
 		choice(fs, 0.5 + (i - 1) * 2.8, 1.15, 2.7, "tab_" .. e[1], e[2], t == e[1])
 	end
@@ -116,7 +119,7 @@ local function show(name, which)
 		for i, e in ipairs({{"storms", "Thunderstorms", W.storms_on()}, {"events", "Night sky shows", W.events_on()}, {"cover", "Winter snow", W.cover_on()}}) do
 			choice(fs, 0.5 + (i - 1) * 3.7, 10.2, 3.6, "flip_" .. e[1], e[2] .. (e[3] and ": on" or ": off"), e[3])
 		end
-		if not boss(name) then fs[#fs + 1] = "label[0.5,11.45;Only the host can change the world.]" end
+		if not boss(name) then fs[#fs + 1] = "label[0.5,12.75;Only the host can change the world.]" end
 	elseif t == "graphics" then
 		local W = afcraft.sky
 		heading(fs, 2.45, "Look")
@@ -132,7 +135,7 @@ local function show(name, which)
 		for i, d in ipairs(W.DISTANCES) do
 			choice(fs, 0.5 + (i - 1) * 2.8, 8.45, 2.7, "far_" .. d, tostring(d), tonumber(core.settings:get("viewing_range")) == d)
 		end
-		fs[#fs + 1] = "label[0.5,9.9;Phone or a warm laptop: use Performance or Classic.]label[0.5,10.4;Leave the world and enter again if a look does not change.]"
+		fs[#fs + 1] = "label[0.5,11;Phone or a warm laptop: use Performance or Classic.]label[0.5,11.55;Leave the world and enter again if a look does not change.]"
 	elseif t == "drive" then
 		local o = afcraft.drive.options(player)
 		choice(fs, 0.5, 2.2, 5.45, "mode_easy", "Easy: goes where you look", o.mode == "easy")
@@ -145,8 +148,8 @@ local function show(name, which)
 			local names, keys = {}, {}
 			for i, s in ipairs(afcraft.drive.SPOTS) do names[i], keys[s[1]] = F(s[2]), i end
 			for i, e in ipairs({{"gas", "Accelerator"}, {"brake", "Brake"}, {"exit", "Get out"}}) do
-				fs[#fs + 1] = ("label[%f,6.3;%s]dropdown[%f,6.5;3.6,0.7;spot_%s;%s;%d;true]"):format(
-					0.5 + (i - 1) * 3.7, e[2], 0.5 + (i - 1) * 3.7, e[1], table.concat(names, ","), keys[o[e[1]]] or 1)
+				fs[#fs + 1] = ("label[%f,6.95;%s]dropdown[%f,7.15;4.7,0.7;spot_%s;%s;%d;true]"):format(
+					X(0.5 + (i - 1) * 3.7), e[2], X(0.5 + (i - 1) * 3.7), e[1], table.concat(names, ","), keys[o[e[1]]] or 1)
 			end
 		end
 		local function row(y, title, key, list)
@@ -166,7 +169,7 @@ local function show(name, which)
 		choice(fs, 0.5, 4.3, 3.6, "animals_on", "On", animals); choice(fs, 4.2, 4.3, 3.6, "animals_off", "Off", not animals)
 		heading(fs, 5.55, "Fill the place around you with visitors")
 		choice(fs, 0.5, 5.85, 3.6, "fill_6", "Add 6"); choice(fs, 4.2, 5.85, 3.6, "fill_14", "Add 14")
-		fs[#fs + 1] = "label[0.5,7.1;Hold Sneak and hit someone to send them away.]"
+		fs[#fs + 1] = "label[0.5,7.85;Hold Sneak and hit someone to send them away.]"
 		heading(fs, 7.85, "Friends who visit your world can")
 		for i, e in ipairs(afcraft.guests.MODES) do
 			choice(fs, 0.5, 8.15 + (i - 1) * 0.85, 11, "visit_" .. e[1], e[2], afcraft.guests.mode() == e[1])

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.25
+
+- Inventory, Buildings, Settings, People and Map share one wider size, so names and tab labels are no longer cut off. The look is unchanged.
+
 ## 0.24
 
 - App icon is the supplied AFCRAFT artwork, uncropped and without a border. One figure belonging to another game is blended into the background.

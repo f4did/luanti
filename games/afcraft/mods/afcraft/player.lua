@@ -1,5 +1,7 @@
 local F = core.formspec_escape
-local PER_PAGE, COLS = 40, 8
+-- every main menu is 15.4 x 13.4 (afcraft.MENU), so none of them changes size
+afcraft.MENU = "15.4,13.4"
+local COLS = 11
 local state, list = {}, {}
 local TABS_CREATIVE = {{"all", "All"}, {"build", "Build"}, {"colour", "Colour"}, {"shape", "Shapes"}, {"home", "Home"}, {"nature", "Nature"}, {"item", "Items"}, {"recipes", "Recipes"}}
 local TABS_SURVIVAL = {{"craft", "Inventory"}, {"recipes", "Recipes"}}
@@ -37,7 +39,7 @@ local function grid(fs, st, items, y0, rows)
 	for i = 1, per do
 		local item = items[(st.page - 1) * per + i]
 		if item then
-			local x = 0.5 + ((i - 1) % COLS) * 1.25
+			local x = 0.875 + ((i - 1) % COLS) * 1.25
 			local y = y0 + math.floor((i - 1) / COLS) * 1.25
 			fs[#fs + 1] = ("item_image_button[%f,%f;1.15,1.15;%s;pick_%s;]"):format(x, y, item, item:sub(9))
 		end
@@ -46,8 +48,8 @@ local function grid(fs, st, items, y0, rows)
 end
 
 local function search_bar(fs, st, y, pages)
-	fs[#fs + 1] = ("field[0.5,%f;5,0.8;q;;%s]field_close_on_enter[q;false]button[5.6,%f;1.6,0.8;find;Search]" ..
-		"button[7.4,%f;0.8,0.8;prev;<]label[8.45,%f;%d/%d]button[9.45,%f;0.8,0.8;next;>]"):format(
+	fs[#fs + 1] = ("field[0.875,%f;7.6,0.8;q;;%s]field_close_on_enter[q;false]button[8.7,%f;2,0.8;find;Search]" ..
+		"button[11.2,%f;0.9,0.8;prev;<]label[12.5,%f;%d/%d]button[13.6,%f;0.9,0.8;next;>]"):format(
 		y, F(st.query), y, y, y + 0.4, st.page, pages, y)
 end
 
@@ -57,19 +59,19 @@ local function recipe_view(fs, st, y0)
 	st.variant = (st.variant - 1) % #recipes + 1
 	local r = recipes[st.variant]
 	local kind = r.method == "cooking" and "Cook in a furnace" or (r.width == 0 and "Craft in any arrangement" or "Craft in this shape")
-	fs[#fs + 1] = ("label[0.5,%f;%s]"):format(y0, F(kind))
+	fs[#fs + 1] = ("label[0.875,%f;%s]"):format(y0, F(kind))
 	local width = r.width == 0 and 3 or r.width
 	if r.method == "cooking" then width = 1 end
 	for i, item in pairs(r.items) do
-		local x = 0.5 + ((i - 1) % width) * 1.1
+		local x = 0.875 + ((i - 1) % width) * 1.1
 		local y = y0 + 0.4 + math.floor((i - 1) / width) * 1.1
 		local group = item:match("^group:(.+)$")
 		local shown = group and ({planks = "afcraft:oak_planks", log = "afcraft:oak_log", fabric = "afcraft:fabric_white"})[group] or item
 		fs[#fs + 1] = ("item_image_button[%f,%f;1,1;%s;rg_%d;%s]"):format(x, y, F(shown), i, group and "any" or "")
 	end
-	fs[#fs + 1] = ("label[4.3,%f;=>]item_image_button[5,%f;1.3,1.3;%s;rg_out;]"):format(y0 + 1.9, y0 + 1.25, F(r.output))
+	fs[#fs + 1] = ("label[4.7,%f;=>]item_image_button[5.4,%f;1.3,1.3;%s;rg_out;]"):format(y0 + 1.9, y0 + 1.25, F(r.output))
 	if #recipes > 1 then
-		fs[#fs + 1] = ("button[7,%f;3.25,0.8;variant;Other recipe %d/%d]"):format(y0 + 1.5, st.variant, #recipes)
+		fs[#fs + 1] = ("button[8.5,%f;4,0.8;variant;Other recipe %d/%d]"):format(y0 + 1.5, st.variant, #recipes)
 	end
 end
 
@@ -78,38 +80,38 @@ local function refresh(player)
 	local st = state[name]
 	local creative = core.is_creative_enabled(name)
 	local tabs = creative and TABS_CREATIVE or TABS_SURVIVAL
-	local fs = {"formspec_version[4]size[10.75,12]"}
-	local w = 9.75 / #tabs
+	local fs = {"formspec_version[4]size[" .. afcraft.MENU .. "]"}
+	local w = 14.8 / #tabs
 	for i, t in ipairs(tabs) do
 		local skin = st.tab == t[1] and "style[tab_%s;bgimg=af_gold.png;bgimg_hovered=af_gold.png;textcolor=#3a2004;font=bold]" or "style[tab_%s;textcolor=#ffffff]"
-		fs[#fs + 1] = (skin .. "button[%f,0.25;%f,0.8;tab_%s;%s]"):format(t[1], 0.5 + (i - 1) * w, w - 0.04, t[1], t[2])
+		fs[#fs + 1] = (skin .. "button[%f,0.25;%f,0.8;tab_%s;%s]"):format(t[1], 0.3 + (i - 1) * w, w - 0.04, t[1], t[2])
 	end
 	if st.tab == "craft" then
-		fs[#fs + 1] = "label[0.8,1.6;Crafting]list[current_player;craft;0.8,2;3,3;]label[4.9,3.8;=>]" ..
-			"list[current_player;craftpreview;5.8,3.25;1,1;]list[current_player;main;0.5,6.5;8,4;]" ..
+		fs[#fs + 1] = "label[2.6,1.6;Crafting]list[current_player;craft;2.6,2;3,3;]label[6.7,3.8;=>]" ..
+			"list[current_player;craftpreview;7.6,3.25;1,1;]list[current_player;main;2.825,6.8;8,4;]" ..
 			"listring[current_player;main]listring[current_player;craft]" ..
-			"button[7.6,2;2.7,0.8;people;People & Pets]button[7.6,2.95;2.7,0.8;views;Views]button[7.6,3.9;2.7,0.8;map;Map]button[7.6,4.85;2.7,0.8;settings;Settings]"
+			"button[10.2,2;3.6,0.8;people;People & Pets]button[10.2,2.95;3.6,0.8;views;Views]button[10.2,3.9;3.6,0.8;map;Map]button[10.2,4.85;3.6,0.8;settings;Settings]"
 	elseif st.tab == "recipes" then
 		local items = matches("all", st.query, true)
-		local rows = st.recipe and 3 or 7
+		local rows = st.recipe and 3 or 8
 		local grid_fs = {}
 		local pages = grid(grid_fs, st, items, 2.4, rows)
 		search_bar(fs, st, 1.3, pages)
 		for _, s in ipairs(grid_fs) do fs[#fs + 1] = s end
 		if st.recipe then recipe_view(fs, st, 6.6)
-		else fs[#fs + 1] = "label[0.5,11.5;Tap any item to see how to make it]" end
+		else fs[#fs + 1] = "label[0.875,12.9;Tap any item to see how to make it]" end
 	else
 		local grid_fs = {}
-		local pages = grid(grid_fs, st, matches(st.tab, st.query), 2.4, 5)
+		local pages = grid(grid_fs, st, matches(st.tab, st.query), 2.4, 6)
 		search_bar(fs, st, 1.3, pages)
 		for _, s in ipairs(grid_fs) do fs[#fs + 1] = s end
-		fs[#fs + 1] = "list[current_player;main;0.5,9;8,2;]"
+		fs[#fs + 1] = "list[current_player;main;2.825,10.1;8,2;]"
 		if creative then
-			fs[#fs + 1] = "button[0.5,11.3;2.75,0.6;buildings;Buildings]button[3.3,11.3;2.55,0.6;people;People & Pets]" ..
-				"button[5.9,11.3;1.35,0.6;views;Views]button[7.3,11.3;1.1,0.6;map;Map]button[8.45,11.3;1.8,0.6;settings;Settings]"
+			fs[#fs + 1] = "button[0.5,12.45;3.2,0.7;buildings;Buildings]button[3.8,12.45;3.6,0.7;people;People & Pets]" ..
+				"button[7.5,12.45;2.2,0.7;views;Views]button[9.8,12.45;2.2,0.7;map;Map]button[12.1,12.45;2.8,0.7;settings;Settings]"
 		else
-			fs[#fs + 1] = "button[0.5,11.3;3.4,0.6;people;People & Pets]button[3.95,11.3;1.9,0.6;views;Views]" ..
-				"button[5.9,11.3;1.9,0.6;map;Map]button[7.85,11.3;2.4,0.6;settings;Settings]"
+			fs[#fs + 1] = "button[0.5,12.45;4.8,0.7;people;People & Pets]button[5.4,12.45;3,0.7;views;Views]" ..
+				"button[8.5,12.45;3,0.7;map;Map]button[11.6,12.45;3.3,0.7;settings;Settings]"
 		end
 	end
 	player:set_inventory_formspec(table.concat(fs))

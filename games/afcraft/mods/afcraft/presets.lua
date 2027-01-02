@@ -600,7 +600,7 @@ end
 
 ---------------------------------------------------------------- screen
 -- one tab per kind of building; the first matching word in the design's id decides
-local CATS = {{"all", "All"}, {"tall", "Tall"}, {"homes", "Homes"}, {"city", "City"}, {"travel", "Travel"},
+local CATS = {{"all", "All"}, {"tall", "Towers"}, {"homes", "Homes"}, {"city", "City"}, {"travel", "Travel"},
 	{"village", "Village"}, {"fun", "Fun"}, {"mine", "Mine"}}
 local WORDS = {
 	{"tall", {"tower", "needle", "lighthouse"}},
@@ -644,35 +644,35 @@ local function show(name)
 	local list, labels = entries(name), {}
 	local index, sel = selected(name, list)
 	for i, e in ipairs(list) do labels[i] = F(e.label) end
-	local fs = {"formspec_version[4]size[12,11.4]style_type[label;font=bold;font_size=+4]label[0.5,0.6;Ready-made buildings]",
+	local fs = {"formspec_version[4]size[" .. afcraft.MENU .. "]style_type[label;font=bold;font_size=+4]label[0.5,0.6;Ready-made buildings]",
 		"style_type[label;font=normal;font_size=+0]",
-		"field[6.6,0.3;3.4,0.65;find;;" .. F(v.find) .. "]field_close_on_enter[find;false]button[10.1,0.3;1.4,0.65;search;Find]"}
+		"field[9,0.3;4.2,0.65;find;;" .. F(v.find) .. "]field_close_on_enter[find;false]button[13.4,0.3;1.5,0.65;search;Find]"}
 	for i, c in ipairs(CATS) do
 		if c[1] == v.cat then fs[#fs + 1] = "style[cat_" .. c[1] .. ";bgcolor=#ffb02e;textcolor=#ffffff;font=bold]" end
-		fs[#fs + 1] = ("button[%f,1.25;1.33,0.7;cat_%s;%s]"):format(0.5 + (i - 1) * 1.38, c[1], c[2])
+		fs[#fs + 1] = ("button[%f,1.25;1.75,0.75;cat_%s;%s]"):format(0.5 + (i - 1) * 1.807, c[1], c[2])
 	end
-	fs[#fs + 1] = ("textlist[0.5,2.2;6.2,6.9;list;%s;%d]"):format(table.concat(labels, ","), index)
-	fs[#fs + 1] = ("label[7.1,2.4;%d designs]"):format(#list)
+	fs[#fs + 1] = ("textlist[0.5,2.3;9,8.5;list;%s;%d]"):format(table.concat(labels, ","), index)
+	fs[#fs + 1] = ("label[9.9,2.5;%d designs]"):format(#list)
 	local job = afcraft.crew.jobs[name]
 	if sel then
 		local c = design(sel.id)
-		fs[#fs + 1] = "textarea[7.1,2.75;4.4,0.9;;;" .. F(sel.label) .. "]" ..
-			("label[7.1,3.9;%d wide, %d deep]"):format(c.w, c.d)
+		fs[#fs + 1] = "textarea[9.9,2.85;5,1.1;;;" .. F(sel.label) .. "]" ..
+			("label[9.9,4.15;%d wide, %d deep]"):format(c.w, c.d)
 		if not job then
-			fs[#fs + 1] = "style[place;bgcolor=#ffb02e;font=bold]button_exit[7.1,4.3;4.4,1;place;Build with workers]" ..
-				"button_exit[7.1,5.45;4.4,0.8;instant;Build instantly]button_exit[7.1,6.35;4.4,0.8;outline;Show outline]"
+			fs[#fs + 1] = "style[place;bgcolor=#ffb02e;font=bold]button_exit[9.9,4.6;5,1.1;place;Build with workers]" ..
+				"button_exit[9.9,5.9;5,0.9;instant;Build instantly]button_exit[9.9,7;5,0.9;outline;Show outline]"
 		end
-		if sel.own then fs[#fs + 1] = "button[7.1,8.3;4.4,0.8;delete;Delete this design]" end
+		if sel.own then fs[#fs + 1] = "button[9.9,9.9;5,0.9;delete;Delete this design]" end
 	else
-		fs[#fs + 1] = "label[7.1,3.2;Nothing here yet.]"
+		fs[#fs + 1] = "label[9.9,3.3;Nothing here yet.]"
 	end
 	if job then
-		fs[#fs + 1] = "button_exit[7.1,4.3;4.4,1;crew_finish;Finish it now]button_exit[7.1,5.45;4.4,0.8;crew_stop;Stop building]"
+		fs[#fs + 1] = "button_exit[9.9,4.6;5,1.1;crew_finish;Finish it now]button_exit[9.9,5.9;5,0.9;crew_stop;Stop building]"
 	end
-	fs[#fs + 1] = "button_exit[7.1,7.25;4.4,0.8;undo;Undo last build]" ..
-		"label[0.5,9.5;Save your own: mark two corners with the Builder Wand, then type a name.]" ..
-		"field[0.5,9.8;6.2,0.7;title;;]field_close_on_enter[title;false]button[7.1,9.8;4.4,0.7;save;Save my design]" ..
-		"label[0.5,10.95;Land in the way is replaced. Chests holding items are kept.]"
+	fs[#fs + 1] = "button_exit[9.9,8.1;5,0.9;undo;Undo last build]" ..
+		"label[0.5,11.3;Save your own: mark two corners with the Builder Wand, then type a name.]" ..
+		"field[0.5,11.65;9,0.75;title;;]field_close_on_enter[title;false]button[9.9,11.65;5,0.75;save;Save my design]" ..
+		"label[0.5,12.9;Land in the way is replaced. Chests holding items are kept.]"
 	core.show_formspec(name, "afcraft:presets", table.concat(fs))
 end
 

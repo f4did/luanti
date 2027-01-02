@@ -10,9 +10,9 @@ function D.is_touch(name) local i = info(name); return i and i.touch_controls or
 
 -- where a button can go: anchor on the screen, then offset in button widths
 D.SPOTS = {
-	{"br", "Bottom right", 1, 1, -1.0, -1.1}, {"br2", "Bottom, second from right", 1, 1, -2.6, -1.1},
-	{"br3", "Bottom, third from right", 1, 1, -4.2, -1.1}, {"bm", "Bottom middle-right", 0.5, 1, 1.6, -1.1},
-	{"ur", "Above bottom right", 1, 1, -1.0, -2.7}, {"ur2", "Above, second from right", 1, 1, -2.6, -2.7},
+	{"br", "Bottom right", 1, 1, -1.0, -1.1}, {"br2", "Bottom, 2nd right", 1, 1, -2.6, -1.1},
+	{"br3", "Bottom, 3rd right", 1, 1, -4.2, -1.1}, {"bm", "Bottom middle-right", 0.5, 1, 1.6, -1.1},
+	{"ur", "Above bottom right", 1, 1, -1.0, -2.7}, {"ur2", "Above, 2nd right", 1, 1, -2.6, -2.7},
 	{"mr", "Right middle", 1, 0.5, -0.9, 0}, {"tr", "Top right", 1, 0.5, -0.9, -1.6}}
 local spot = {}
 for _, s in ipairs(D.SPOTS) do spot[s[1]] = s end

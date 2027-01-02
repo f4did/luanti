@@ -65,25 +65,25 @@ local function show(player, redraw)
 	local pos = vector.round(player:get_pos())
 	if redraw or not s.image then s.image = draw(pos, s.scale) end
 	local img = F(s.image)
-	local here = F(("You are at %d, %d, %d.  %d blocks across. North is up."):format(pos.x, pos.y, pos.z, SIZE * s.scale))
+	local here = F(("You are at %d, %d, %d.  %d across, north up."):format(pos.x, pos.y, pos.z, SIZE * s.scale))
 	if s.big then
-		core.show_formspec(name, "afcraft:map", "formspec_version[4]size[14,15]" ..
-			"image_button[1,0.4;12,12;" .. img .. ";shrink;]label[1,12.9;" .. here .. "]" ..
-			"button[1,13.4;2.8,1;in_;Zoom in]button[4.1,13.4;2.8,1;out;Zoom out]button[7.2,13.4;2.8,1;shrink2;Small]" ..
-			"button_exit[10.2,13.4;2.8,1;close;Close]")
+		core.show_formspec(name, "afcraft:map", "formspec_version[4]size[" .. afcraft.MENU .. "]" ..
+			"image_button[2.2,0.3;11,11;" .. img .. ";shrink;]label[2.2,11.7;" .. here .. "]" ..
+			"button[1.4,12.15;3,0.9;in_;Zoom in]button[4.6,12.15;3,0.9;out;Zoom out]button[7.8,12.15;3,0.9;shrink2;Small]" ..
+			"button_exit[11,12.15;3,0.9;close;Close]")
 		return
 	end
 	local list, labels = places(player), {}
 	for i, p in ipairs(list) do labels[i] = F(("%s (%d blocks)"):format(p.name, math.floor(vector.distance(pos, p.pos)))) end
 	s.chosen = math.max(1, math.min(s.chosen, #list))
-	core.show_formspec(name, "afcraft:map", "formspec_version[4]size[13,10.4]" ..
-		"image_button[0.4,0.4;7,7;" .. img .. ";expand;]label[0.4,7.8;Tap the map to make it big.]label[0.4,8.3;" .. here .. "]" ..
-		"button[0.4,8.9;2.2,0.9;in_;Zoom in]button[2.8,8.9;2.2,0.9;out;Zoom out]button[5.2,8.9;2.2,0.9;refresh;Refresh]" ..
-		"label[7.8,0.7;Saved places]textlist[7.8,1;4.8,4.4;list;" .. table.concat(labels, ",") .. ";" .. s.chosen .. "]" ..
-		"field[7.8,6;3.2,0.8;title;;]field_close_on_enter[title;false]button[11.1,6;1.5,0.8;save;Save here]" ..
-		"button_exit[7.8,7.1;2.3,0.9;point;Point to it]button[10.3,7.1;2.3,0.9;forget;Forget]" ..
-		(core.is_creative_enabled(name) and "button_exit[7.8,8.2;4.8,0.9;go;Travel there]" or "") ..
-		"button_exit[7.8,9.3;4.8,0.8;unmark;Hide pointer]")
+	core.show_formspec(name, "afcraft:map", "formspec_version[4]size[" .. afcraft.MENU .. "]" ..
+		"image_button[0.4,0.4;9.2,9.2;" .. img .. ";expand;]label[0.4,10.1;Tap the map to make it big.]label[0.4,10.7;" .. here .. "]" ..
+		"button[0.4,11.5;2.9,1;in_;Zoom in]button[3.55,11.5;2.9,1;out;Zoom out]button[6.7,11.5;2.9,1;refresh;Refresh]" ..
+		"label[10,0.7;Saved places]textlist[10,1;5,6;list;" .. table.concat(labels, ",") .. ";" .. s.chosen .. "]" ..
+		"field[10,7.7;2.8,0.8;title;;]field_close_on_enter[title;false]button[12.9,7.7;2.1,0.8;save;Save here]" ..
+		"button_exit[10,9;2.4,0.9;point;Point to it]button[12.6,9;2.4,0.9;forget;Forget]" ..
+		(core.is_creative_enabled(name) and "button_exit[10,10.25;5,0.9;go;Travel there]" or "") ..
+		"button_exit[10,11.5;5,1;unmark;Hide pointer]")
 end
 
 local function unmark(player)

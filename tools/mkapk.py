@@ -33,7 +33,7 @@ with zipfile.ZipFile(src) as zi, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED)
 tmp.replace(src)
 
 # a higher version code makes the app unpack the new game files over the old ones
-OLD, NEWCODE = 5180120, 5180121
+OLD, NEWCODE = 5180121, 5180122
 n = 0
 for f in root.glob('smali*/net/minetest/minetest/*.smali'):
     s = f.read_text(); n += s.count(hex(OLD)); f.write_text(s.replace(hex(OLD), hex(NEWCODE)))
